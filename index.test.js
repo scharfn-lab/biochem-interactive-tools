@@ -59,6 +59,7 @@ test('each tool has the requested description, one sentence or less', () => {
     'Amino Acids': 'Practice naming the 20 amino acids and their properties',
     'Peptide Properties': 'Evaluate pH, charge, and pI of peptide structures',
     'Peptide Folding': 'Adjust dihedral angles to visualize folding patterns',
+    'Protein Purification': 'Combine chromatography steps to purify a protein and evaluate it by SDS-PAGE',
     'Hemoglobin + Myoglobin': 'Evaluate effect of pH, CO₂, and 2,3-BPG on O₂ binding curves',
     'Enzyme Kinetics': 'Evaluate effect of K<sub>m</sub>, k<sub>cat</sub>, [E] and inhibitors on kinetics plots',
   };
