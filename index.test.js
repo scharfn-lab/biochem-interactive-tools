@@ -79,9 +79,8 @@ test('the title and name are centered', () => {
   assert.match(HTML, /#header-inner \{[^}]*justify-content: center;[^}]*text-align: center;/);
 });
 
-test('the top buttons and the how-to note are indented on both sides, narrower than the cards', () => {
+test('the top buttons are indented on both sides, narrower than the cards', () => {
   assert.match(HTML, /#tool-links \{[^}]*margin: 0 64px 18px;/);
-  assert.match(HTML, /#how-to \{ margin: 0 64px 26px; \}/);
   assert.doesNotMatch(HTML.match(/#topics \{[^}]*\}/)[0], /margin: 0 \d+px/);
 });
 

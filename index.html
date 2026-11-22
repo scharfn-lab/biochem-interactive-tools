@@ -106,12 +106,6 @@
       white-space: nowrap;
     }
 
-    /* ── How-to note ── */
-    #how-to { margin: 0 64px 26px; }
-    #how-to .section-title { margin-bottom: 8px; }
-    #how-to ul { padding-left: 18px; font-size: 0.92em; }
-    #how-to li { margin-top: 3px; }
-
     /* ── Tool cards, one per tool ── */
     #topics {
       display: grid;
@@ -179,7 +173,6 @@
 
     @media (max-width: 640px) {
       #tool-links { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-left: 12px; margin-right: 12px; }
-      #how-to { margin-left: 12px; margin-right: 12px; }
       .pill-list { margin-bottom: 8px; }
     }
     @media (max-width: 480px) {
@@ -202,13 +195,6 @@
 
 <main>
   <nav id="tool-links" aria-label="Tools"></nav>
-
-  <section class="panel" id="how-to" aria-labelledby="how-to-title">
-    <h2 class="section-title" id="how-to-title">How to use these tools</h2>
-    <ul>
-      <li>Each tool opens in a new tab (tools work best on a computer or tablet)</li>
-    </ul>
-  </section>
 
   <div id="topics"></div>
   <noscript><p>This page needs JavaScript to list the tools.</p></noscript>
