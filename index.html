@@ -221,7 +221,7 @@
 
 // ═══ EDIT HERE ════════════════════════════════════════════════
 
-const LAST_UPDATED = 'November 2026';   // Shown in the footer.
+const LAST_UPDATED = 'November 2026';   // Shown in the footer's copyright line.
 
 // To show a logo, add the file to this folder and set this to its name, such as 'ut_logo.png'.
 // It stays null while there is no file, so that visitors' browsers never ask for a missing one.
@@ -380,7 +380,7 @@ function groupCards(group) {
 function renderPage() {
   document.getElementById('tool-links').innerHTML = TOPIC_GROUPS.map(buttonRow).join('');
   document.getElementById('topics').innerHTML = TOPIC_GROUPS.map(groupCards).join('');
-  document.getElementById('site-footer').textContent = `Last updated: ${LAST_UPDATED}`;
+  document.getElementById('site-footer').textContent = `Copyright: Dr. Nathan Scharf (Updated ${LAST_UPDATED})`;
 
   if (LOGO_FILE) {
     const logo = document.createElement('img');
