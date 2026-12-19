@@ -164,7 +164,7 @@ export default [
     await withStore({ settings: SETTINGS, chores: { version: 1, items: [] } }, async (store) => {
       const v = mount(choresView, store);
       find(v.root, 'button', 'New chore').click();
-      const dlg = document.querySelector('dialog.sheet');
+      const dlg = document.querySelector('dialog.sheet[open]');
       a.ok(dlg?.open, 'sheet opened');
       const title = dlg.querySelector('input');
       title.value = 'Take out trash';

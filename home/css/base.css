@@ -70,10 +70,14 @@ html, body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* --ui-scale shrinks the whole dashboard (asked for 25% smaller). Zoom scales lengths, so the
+   height is divided by the scale to still fill the screen. */
+:root { --ui-scale: 0.75; }
 body {
   display: grid;
   grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--nav-h);
-  height: 100dvh;
+  zoom: var(--ui-scale);
+  height: calc(100dvh / var(--ui-scale));
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -133,7 +137,7 @@ button, .btn, .bottomnav a, .chip { user-select: none; -webkit-user-select: none
 
 .bottomnav {
   position: relative; z-index: 2;
-  display: grid; grid-template-columns: repeat(8, 1fr);
+  display: grid; grid-template-columns: repeat(7, 1fr);
   background: var(--nav-bg);
   border-top: 1px solid var(--border);
   padding: 6px clamp(6px, 1vw, 16px) max(6px, env(safe-area-inset-bottom));
@@ -534,5 +538,5 @@ dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-h
 .menu-panel > .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; }
 /* Menu page at half size (asked for): everything inside both panels, text and boxes alike.
    The panels themselves keep full height, so each still fills its half of the screen. */
-.menu-panel > * { zoom: 0.5; }
+.menu-panel > * { zoom: calc(0.5 / var(--ui-scale)); } /* the Menu page stays at half its original size overall */
 .view-menu { grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); }

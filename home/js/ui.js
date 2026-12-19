@@ -71,10 +71,18 @@ export function toast(message, { undo, ms = undo ? 7000 : 3500 } = {}) {
 export function sheet(build, { label = 'Dialog' } = {}) {
   return new Promise((resolve) => {
     const dlg = h('dialog', { class: 'sheet', 'aria-label': label });
-    let result;
-    const close = (value) => { result = value; dlg.close(); };
+    let done = false;
+    // Finish straight away rather than waiting for the dialog's "close" event, which isn't
+    // always delivered (seen in headless Edge). The event still covers the Esc key.
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dlg.remove();
+      resolve(value);
+    };
+    const close = (value) => { if (dlg.open) dlg.close(); finish(value); };
     dlg.append(h('div', { class: 'sheet-body' }, build(close)));
-    dlg.addEventListener('close', () => { dlg.remove(); resolve(result); });
+    dlg.addEventListener('close', () => finish(undefined));
     // Tapping the dimmed backdrop closes it.
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(undefined); });
     document.body.append(dlg);

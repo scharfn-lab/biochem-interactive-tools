@@ -45,7 +45,7 @@
     for (const [name, fn] of cases) {
       const li = document.createElement('li');
       try {
-        await fn(assert, files);
+        await Promise.race([fn(assert, files), new Promise((_, no) => setTimeout(() => no(new Error('timed out after 5 s (a step never finished)')), 5000))]);
         pass++;
         li.textContent = `✓ ${suite}: ${name}`;
       } catch (e) {

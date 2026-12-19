@@ -12,7 +12,7 @@ import {
 } from '../menu.js';
 import * as groceriesView from './groceries.js';
 
-export const title = 'Menu';
+export const title = 'Menu + Groceries';
 export const files = ['menu', 'meals', 'groceries'];
 
 // Kept across re-renders while the app is open.
