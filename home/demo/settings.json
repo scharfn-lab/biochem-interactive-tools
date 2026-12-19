@@ -18,16 +18,11 @@
   "staples": [
     { "item": "Milk", "category": "Dairy & Eggs", "emoji": "🥛" },
     { "item": "Eggs", "category": "Dairy & Eggs", "emoji": "🥚" },
-    { "item": "Bread", "category": "Bakery", "emoji": "🍞" },
-    { "item": "Bananas", "category": "Produce", "emoji": "🍌" },
-    { "item": "Coffee", "category": "Pantry", "emoji": "☕" },
-    { "item": "Butter", "category": "Dairy & Eggs", "emoji": "🧈" },
-    { "item": "Cheese", "category": "Dairy & Eggs", "emoji": "🧀" },
-    { "item": "Chicken breasts", "category": "Meat & Seafood", "emoji": "🍗" },
-    { "item": "Apples", "category": "Produce", "emoji": "🍎" },
+    { "item": "Fruit", "category": "Produce", "emoji": "🍎" },
+    { "item": "Chicken", "category": "Meat & Seafood", "emoji": "🍗" },
+    { "item": "Steak", "category": "Meat & Seafood", "emoji": "🥩" },
     { "item": "Yogurt", "category": "Dairy & Eggs", "emoji": "🥣" },
-    { "item": "Spinach", "category": "Produce", "emoji": "🥬" },
-    { "item": "Paper towels", "category": "Household", "emoji": "🧻" }
+    { "item": "Lettuce", "category": "Produce", "emoji": "🥬" }
   ],
   "categories": [
     "Produce", "Bakery", "Meat & Seafood", "Deli", "Dairy & Eggs", "Frozen", "Pantry",

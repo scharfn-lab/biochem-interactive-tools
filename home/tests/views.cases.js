@@ -106,15 +106,18 @@ export default [
   ['Groceries: typed amounts, guessed aisle, and duplicates merge', async (a) => {
     await withStore({ settings: SETTINGS, groceries: { version: 1, items: [] } }, async (store) => {
       const v = mount(groceriesView, store);
-      typeAndAdd(v.root, '2 lb chicken');
-      v.rerender();
-      typeAndAdd(v.root, '1 lb chicken');
+      a.ok(!v.root.querySelector('.suggest input'), 'no text box on the list itself');
+      find(v.root, 'button', 'Add').click();
+      const dlg = document.querySelector('dialog.sheet[open]');
+      typeAndAdd(dlg, '2 lb chicken');
+      typeAndAdd(dlg, '1 lb chicken'); // same window, no re-render in between
       const items = store.items('groceries');
       a.equal(items.length, 1, 'no duplicate row');
       a.equal(items[0].item, 'Chicken');
       a.equal(items[0].qty, 3);
       a.equal(items[0].unit, 'lb');
       a.equal(items[0].category, 'Meat & Seafood');
+      a.equal(v.root.querySelectorAll('.chip').length, Math.min(7, SETTINGS.staples.length), 'at most 7 quick items');
       v.unmount();
       clearToasts();
     });

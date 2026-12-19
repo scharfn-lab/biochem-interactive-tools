@@ -10,7 +10,8 @@ import { store } from './store.js';
 import { h, toast, keepFocusedFieldVisible } from './ui.js';
 import { startThemes } from './themes.js';
 
-const VIEWS = ['home', 'todos', 'chores', 'groceries', 'menu', 'calendar', 'notes', 'settings'];
+const VIEWS = ['home', 'todos', 'chores', 'menu', 'calendar', 'notes', 'settings'];
+const ALIASES = { groceries: 'menu' }; // the shopping list now lives on the Menu page
 const DEFAULT_VIEW = 'home';
 
 const viewRoot = document.getElementById('view');
@@ -21,7 +22,8 @@ let current = { name: null, module: null, cleanup: null, dirty: false };
 // ── Router ───────────────────────────────────────────────────────────────────
 
 function routeName() {
-  const name = location.hash.replace(/^#\/?/, '').split('/')[0];
+  const raw = location.hash.replace(/^#\/?/, '').split('/')[0];
+  const name = ALIASES[raw] || raw;
   return VIEWS.includes(name) ? name : DEFAULT_VIEW;
 }
 

@@ -10,6 +10,7 @@ import {
 
 export const title = 'Groceries';
 export const files = ['groceries', 'meals'];
+const QUICK_COUNT = 7; // one-tap items shown beside the Add button (the first staples in Settings)
 
 export function render(root, { store }) {
   const settings = store.settings();
@@ -32,7 +33,6 @@ export function render(root, { store }) {
     root.append(h('h2', { class: 'section-title' }, category, h('span', {}, String(list.length))));
     root.append(h('ul', { class: 'rows' }, list.map((g) => groceryRow(store, g, mealName, categories))));
   }
-  if (!open.length) root.append(h('p', { class: 'card', style: 'font-weight:600' }, '🛒 Everything’s in the cart.'));
 
   if (checked.length) {
     root.append(h('div', { class: 'section-title' },
@@ -47,7 +47,7 @@ export function render(root, { store }) {
 function addCard(store, settings, items, meals, categories) {
   const staples = settings.staples || [];
   const history = categoryHistory({ groceries: items, meals, staples });
-  const onList = (name) => items.some((g) => !g.checked && sameItem(g.item, name));
+  const onList = (name) => store.items('groceries').some((g) => !g.checked && sameItem(g.item, name));
 
   // Suggestions: everything ever bought or planned, minus what's already on the list.
   const names = new Map();
@@ -56,18 +56,26 @@ function addCard(store, settings, items, meals, categories) {
   for (const m of meals) for (const ing of m.ingredients || []) names.set(ing.name.toLowerCase(), tidyName(ing.name));
   const suggestions = () => [...names.values()].filter((n) => !onList(n)).sort();
 
-  const box = suggestInput({
-    placeholder: 'Add an item, e.g. “2 lb chicken”',
-    label: 'New grocery item',
-    suggestions,
-    onSubmit: (text) => {
-      const entry = parseEntry(text);
-      addItem(store, items, { ...entry, category: guessCategory(entry.item, history, categories) });
-    },
-  });
+  // Typing happens in a window opened by the Add button, so the list itself shows only
+  // the button and the first QUICK_COUNT staples as one-tap chips.
+  const openAdd = () => sheet((close) => [
+    h('h2', {}, 'Add to the shopping list'),
+    suggestInput({
+      placeholder: 'Type an item, e.g. “2 lb chicken”',
+      label: 'New grocery item',
+      suggestions,
+      onSubmit: (text) => {
+        const entry = parseEntry(text);
+        // Read the list fresh: several items can be added before the window closes.
+        addItem(store, store.items('groceries'), { ...entry, category: guessCategory(entry.item, history, categories) });
+      },
+    }),
+    h('div', { class: 'sheet-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => close() }, 'Done')),
+  ], { label: 'Add groceries' });
 
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Quick add staples' },
-    staples.map((s) => {
+    h('button', { class: 'btn add-grocery', type: 'button', onclick: openAdd }, icon('plus'), 'Add'),
+    staples.slice(0, QUICK_COUNT).map((s) => {
       const there = onList(s.item);
       return h('button', {
         class: 'chip', type: 'button', 'aria-pressed': String(there),
@@ -75,9 +83,7 @@ function addCard(store, settings, items, meals, categories) {
       }, s.emoji ? h('span', { 'aria-hidden': 'true' }, s.emoji) : null, s.item, there ? icon('check') : null);
     }));
 
-  return h('section', { class: 'card stack', 'aria-label': 'Add groceries' },
-    box,
-    staples.length ? chips : h('p', { class: 'muted' }, 'Add your usual items as quick-add buttons in Settings.'));
+  return h('section', { class: 'card', 'aria-label': 'Add groceries' }, chips);
 }
 
 function addItem(store, items, entry) {

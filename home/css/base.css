@@ -530,8 +530,9 @@ dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-h
   .ingredient-row { grid-template-columns: 1fr auto; }
   .ingredient-row .aisle-select { grid-column: 1; }
 }
-/* In the narrow shopping panel beside the menu, staples sit in one sideways-scrolling row. */
-.shop-panel .card > .chips:not(.suggest-chips) { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.shop-panel .card > .chips:not(.suggest-chips) .chip { flex: none; }
 .menu-panel { position: relative; }
 .menu-panel > .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; }
+/* Menu page at half size (asked for): everything inside both panels, text and boxes alike.
+   The panels themselves keep full height, so each still fills its half of the screen. */
+.menu-panel > * { zoom: 0.5; }
+.view-menu { grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); }
