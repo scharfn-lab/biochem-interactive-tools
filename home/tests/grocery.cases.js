@@ -17,6 +17,8 @@ export default [
   ['typed amounts are read', (a) => {
     a.deepEqual(parseEntry('2 lb chicken'), { qty: 2, unit: 'lb', item: 'chicken' });
     a.deepEqual(parseEntry('3 bananas'), { qty: 3, unit: '', item: 'bananas' });
+    a.deepEqual(parseEntry('1 head broccoli'), { qty: 1, unit: 'head', item: 'broccoli' });
+    a.deepEqual(parseEntry('3 cloves garlic'), { qty: 3, unit: 'clove', item: 'garlic' });
     a.deepEqual(parseEntry('eggs x2'), { qty: 2, unit: '', item: 'eggs' });
     a.deepEqual(parseEntry('1/2 gallon of milk'), { qty: 0.5, unit: 'gal', item: 'milk' });
     a.deepEqual(parseEntry('Chex mix'), { qty: null, unit: '', item: 'Chex mix' });

@@ -124,12 +124,13 @@ export function groupByCategory(items, categories = []) {
     .map(([category, list]) => ({ category, items: list.sort((a, b) => a.item.localeCompare(b.item)) }));
 }
 
-export const UNITS = ['lb', 'oz', 'gal', 'box', 'bag', 'jar', 'can', 'pack', 'dozen', 'bunch', 'bottle', 'cups'];
+export const UNITS = ['lb', 'oz', 'gal', 'box', 'bag', 'jar', 'can', 'pack', 'dozen', 'bunch', 'head', 'bottle', 'cups', 'clove', 'pkg'];
 const UNIT_ALIASES = {
   lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', oz: 'oz', ounce: 'oz', ounces: 'oz',
   gal: 'gal', gallon: 'gal', gallons: 'gal', box: 'box', boxes: 'box', bag: 'bag', bags: 'bag',
   jar: 'jar', jars: 'jar', can: 'can', cans: 'can', pack: 'pack', packs: 'pack', dozen: 'dozen',
   bunch: 'bunch', bunches: 'bunch', bottle: 'bottle', bottles: 'bottle', cup: 'cups', cups: 'cups',
+  head: 'head', heads: 'head', clove: 'clove', cloves: 'clove', pkg: 'pkg', package: 'pkg', packages: 'pkg',
 };
 
 /**

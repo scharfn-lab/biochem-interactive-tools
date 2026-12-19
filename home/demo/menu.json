@@ -1,6 +1,10 @@
 {
   "version": 1,
   "items": [
+    { "id": "@-2", "breakfast": null, "lunch": null, "dinner": { "meal": "ml_sp4gh3tt" }, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "@-1", "breakfast": null, "lunch": { "text": "Leftovers" }, "dinner": { "text": "Dinner out" }, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "@+0", "breakfast": null, "lunch": null, "dinner": { "meal": "ml_t4cos8kw" }, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "@+1", "breakfast": { "meal": "ml_p4nc4ke2" }, "lunch": null, "dinner": { "meal": "ml_st1rfry5" }, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
     { "id": "@+2", "breakfast": null, "lunch": null, "dinner": { "meal": "ml_st1rfry5" }, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
     { "id": "@+5", "breakfast": null, "lunch": null, "dinner": { "text": "Dinner out" }, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
     { "id": "@+6", "breakfast": { "meal": "ml_p4nc4ke2" }, "lunch": null, "dinner": null, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }

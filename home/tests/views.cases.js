@@ -11,6 +11,8 @@ import * as notesView from '../js/views/notes.js';
 import * as homeView from '../js/views/home.js';
 import * as settingsView from '../js/views/settings.js';
 import { stopPreview } from '../js/themes.js';
+import * as menuView from '../js/views/menu.js';
+import { weekDates } from '../js/menu.js';
 
 const CATS = ['Produce', 'Bakery', 'Meat & Seafood', 'Dairy & Eggs', 'Frozen', 'Pantry', 'Household', 'Other'];
 const SETTINGS = {
@@ -231,6 +233,106 @@ export default [
       a.equal(document.documentElement.dataset.theme, 'halloween', 'back to the chosen theme');
       v.unmount();
       stopPreview();
+    });
+  }],
+  ['Menu: picking a saved meal fills groceries; clearing takes them back; Undo restores', async (a) => {
+    const TACOS = { id: 'ml_tacos001', name: 'Tacos', ingredients: [
+      { name: 'Ground beef', qty: 1, unit: 'lb', category: 'Meat & Seafood' },
+      { name: 'Lettuce', qty: 1, unit: '', category: 'Produce' }], tags: [], recipeUrl: '', notes: '', createdAt: T, updatedAt: T };
+    const beef = { id: 'g_beef0001', item: 'Ground beef', qty: 1, unit: 'lb', category: 'Meat & Seafood', checked: false, checkedAt: null, manual: true, fromMeals: [], createdAt: T, updatedAt: T };
+    localStorage.removeItem('hd:menu:addIngredients');
+    await withStore({ settings: SETTINGS, meals: { version: 1, items: [TACOS] }, menu: { version: 1, items: [] }, groceries: { version: 1, items: [beef] } }, async (store) => {
+      clearToasts();
+      const v = mount(menuView, store);
+      const date = weekDates(todayISO())[6]; // Sunday of this week
+      const cells = v.root.querySelectorAll('.menu-cell.slot-dinner');
+      a.equal(cells.length, 7, 'seven dinner cells');
+      cells[6].click();
+      const dlg = document.querySelector('dialog.sheet[open]');
+      a.ok(dlg, 'picker opens');
+      find(dlg, '.chip', 'Tacos').click();
+      a.deepEqual(store.items('menu')[0].dinner, { meal: 'ml_tacos001' });
+      a.equal(store.items('menu')[0].id, date);
+      const groc = store.items('groceries');
+      a.equal(groc.length, 2, 'lettuce added, beef bumped');
+      a.equal(groc.find((x) => x.item === 'Ground beef').qty, 2);
+      a.ok(document.querySelector('#toasts').textContent.includes('2 items added to groceries'));
+
+      v.rerender();
+      a.ok(v.root.querySelectorAll('.menu-cell.slot-dinner')[6].textContent.includes('on list'), 'cell shows it’s on the list');
+      v.root.querySelectorAll('.menu-cell.slot-dinner')[6].click();
+      find(document.querySelector('dialog.sheet[open]'), 'button', 'Clear').click();
+      a.equal(store.items('menu').length, 0, 'empty day removed');
+      a.deepEqual(store.items('groceries').map((x) => [x.item, x.qty]), [['Ground beef', 1]], 'back to how it was');
+
+      undoLastToast();
+      a.equal(store.items('menu').length, 1, 'Undo puts the meal back');
+      a.equal(store.items('groceries').length, 2, '…and its groceries');
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['Menu: text slots and the "add ingredients" switch', async (a) => {
+    const TACOS = { id: 'ml_tacos001', name: 'Tacos', ingredients: [{ name: 'Lettuce', qty: 1, unit: '', category: 'Produce' }], tags: [], recipeUrl: '', notes: '', createdAt: T, updatedAt: T };
+    await withStore({ settings: SETTINGS, meals: { version: 1, items: [TACOS] }, menu: { version: 1, items: [] }, groceries: { version: 1, items: [] } }, async (store) => {
+      const v = mount(menuView, store);
+      v.root.querySelectorAll('.menu-cell.slot-lunch')[6].click();
+      find(document.querySelector('dialog.sheet[open]'), '.chip', 'Leftovers').click();
+      a.deepEqual(store.items('menu')[0].lunch, { text: 'Leftovers' });
+      v.rerender();
+      v.root.querySelectorAll('.menu-cell.slot-dinner')[6].click(); // Sunday: never in the past this week
+      const dlg = document.querySelector('dialog.sheet[open]');
+      const sw = dlg.querySelector('.switch input');
+      sw.checked = false;
+      sw.dispatchEvent(new Event('change'));
+      find(dlg, '.chip', 'Tacos').click();
+      a.deepEqual(store.items('menu')[0].dinner, { meal: 'ml_tacos001' });
+      a.equal(store.items('groceries').length, 0, 'switch off: nothing added');
+      v.rerender();
+      const shop = find(v.root, 'button', 'ingredients');
+      a.ok(shop, '"Add 1 meal’s ingredients" button appears');
+      shop.click();
+      a.equal(store.items('groceries').length, 1);
+      a.equal(store.items('groceries')[0].fromMeals[0].meal, 'ml_tacos001');
+      localStorage.removeItem('hd:menu:addIngredients');
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['Meal library: new meal with typed ingredients; delete keeps the menu readable', async (a) => {
+    await withStore({ settings: SETTINGS, meals: { version: 1, items: [] }, menu: { version: 1, items: [] }, groceries: { version: 1, items: [] } }, async (store) => {
+      const done = menuView.editMeal(store);
+      const dlg = document.querySelector('dialog.sheet[open]');
+      const name = dlg.querySelector('input[placeholder^="e.g."]');
+      name.value = 'Chili';
+      name.dispatchEvent(new Event('input'));
+      typeAndAdd(dlg, '2 lb ground beef');
+      typeAndAdd(dlg, '2 cans kidney beans');
+      a.equal(dlg.querySelectorAll('.ingredient-row').length, 2);
+      find(dlg, 'button', 'Save').click();
+      const meal = await done;
+      a.equal(meal.name, 'Chili');
+      a.deepEqual(meal.ingredients.map((i) => [i.name, i.qty, i.unit, i.category]), [['Ground beef', 2, 'lb', 'Meat & Seafood'], ['Kidney beans', 2, 'can', 'Other']]);
+
+      menuView.placeInSlot(store, '2026-12-24', 'dinner', { meal: meal.id }, { addGroceries: false });
+      menuView.deleteMeal(store, store.items('meals')[0]);
+      a.equal(store.items('meals').length, 0);
+      a.deepEqual(store.items('menu')[0].dinner, { text: 'Chili' }, 'menu keeps the name as text');
+      undoLastToast();
+      a.equal(store.items('meals').length, 1);
+      a.deepEqual(store.items('menu')[0].dinner, { meal: meal.id });
+      clearToasts();
+    });
+  }],
+  ['Meal editor: a name is required', async (a) => {
+    await withStore({ settings: SETTINGS, meals: { version: 1, items: [] } }, async (store) => {
+      menuView.editMeal(store);
+      const dlg = document.querySelector('dialog.sheet[open]');
+      find(dlg, 'button', 'Save').click();
+      a.ok(dlg.open, 'stays open');
+      a.ok(dlg.querySelector('[role="alert"]').textContent.includes('name'));
+      a.equal(store.items('meals').length, 0);
+      clearToasts();
     });
   }],
 ];

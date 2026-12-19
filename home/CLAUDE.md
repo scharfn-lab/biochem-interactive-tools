@@ -23,6 +23,7 @@ js/schema.js          pure: ids, NY-time dates, day math, chore recurrence (next
 js/themes.js          seasonal themes: THEME_RANGES (edit dates here), PALETTES, decorations, emblems, preview
 js/people.js          people + "both" from settings (names, colors); never hard-code a person
 js/grocery.js         pure: item matching (plurals), parseEntry("2 lb chicken"), aisle guessing, planAdd (merge duplicates)
+js/menu.js            pure: week dates, menu slots, and the menu → grocery link (addMealToGroceries / removeMealFromGroceries)
 js/ui.js              h(), icon(), toast(+Undo), sheet(), confirmSheet(), stepper(), segmented(), suggestInput(), swipeToComplete(), fitList()
 js/views/*.js         one module per screen: export title, files, render(root, { store, navigate, rerender })
 demo/*.json           made-up sample data ("@+2" = today + 2 days), used by "Try with sample data"
@@ -55,3 +56,10 @@ Open `home/tests/index.html` from a local server (`python -m http.server` in the
 - **Text on the page background:** text placed directly on the background must use `--on-bg` / `--on-bg-muted` and have `background: var(--bg)`, so decorations never pass behind it (see `.section-title` and `.toolbar > .muted`).
 - **Decorations:** `decorFor()` builds them, they draw in `#decor` (behind everything, `pointer-events: none`), and they hold still under reduced motion.
 - **Birthday themes:** `birthdayA` and `birthdayB` are generic. Whose birthday each one is comes from `settings.people[].theme`. Never put names in this repo.
+
+## Menu and groceries
+
+- A grocery item's `fromMeals` lists the menu slots that asked for it. Each entry's `qty` is what that slot actually added (null if it changed no amount), so clearing the slot subtracts exactly that.
+- Clearing or swapping a slot deletes only items that are unchecked, not added by a person (`manual: false`), and wanted by no other slot. Everything else just loses that slot's entry. All of this lives in `js/menu.js`, with tests in `tests/menu.cases.js`.
+- Deleting a library meal turns the menu slots that used it into plain text (`detachMeal`), because `validate.py` rejects menu slots that point at a missing meal.
+- "Add ingredients to groceries" is a per-device switch (`localStorage['hd:menu:addIngredients']`), not a setting, because it's a habit of whoever is using that screen.

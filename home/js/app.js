@@ -66,7 +66,7 @@ export function navigate(name) {
 
 /** Placeholder for views that come in later build phases. */
 function comingSoon(name) {
-  const phase = { menu: 3, calendar: 4 }[name] || 2;
+  const phase = { calendar: 4 }[name] || 2;
   return {
     title: name[0].toUpperCase() + name.slice(1),
     files: [],
