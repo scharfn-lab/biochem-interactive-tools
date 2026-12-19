@@ -13,6 +13,7 @@ import * as settingsView from '../js/views/settings.js';
 import { stopPreview } from '../js/themes.js';
 import * as menuView from '../js/views/menu.js';
 import { weekDates } from '../js/menu.js';
+import * as calendarView from '../js/views/calendar.js';
 
 const CATS = ['Produce', 'Bakery', 'Meat & Seafood', 'Dairy & Eggs', 'Frozen', 'Pantry', 'Household', 'Other'];
 const SETTINGS = {
@@ -339,6 +340,39 @@ export default [
       a.ok(dlg.querySelector('[role="alert"]').textContent.includes('name'));
       a.equal(store.items('meals').length, 0);
       clearToasts();
+    });
+  }],
+  ['Calendar: agenda, month view, day details, and status notices', async (a) => {
+    const today = todayISO();
+    const cal = {
+      version: 1, generatedAt: T,
+      sources: [{ id: 'google', label: 'Google Calendar', ok: true }, { id: 'outlook', label: 'Outlook', ok: false, error: 'download failed (HTTP 404)' }],
+      events: [
+        { id: 'e1', source: 'google', title: 'Dentist', start: `${today}T09:00:00-05:00`, end: `${today}T10:00:00-05:00`, allDay: false },
+        { id: 'e2', source: 'google', title: 'Trip', start: addDays(today, 2), end: addDays(today, 4), allDay: true },
+      ],
+    };
+    await withStore({ settings: SETTINGS, calendar: cal }, async (store) => {
+      const v = mount(calendarView, store);
+      a.ok(find(v.root, '.section-title', 'Today'), 'agenda starts with Today');
+      a.ok(find(v.root, '.event-row', 'Dentist').textContent.includes('9 AM – 10 AM'));
+      a.equal([...v.root.querySelectorAll('.event-row')].filter((r) => r.textContent.includes('Trip')).length, 2, 'two-day trip on both days');
+      a.ok(v.root.querySelector('.notice').textContent.includes('Outlook couldn’t be refreshed'), 'a failed feed is mentioned');
+      find(v.root, '[role="radio"]', 'Month').click();
+      const cell = v.root.querySelector('.month-cell.is-today');
+      a.ok(cell?.textContent.includes('Dentist'), 'today’s cell lists the event');
+      cell.click();
+      const dlg = document.querySelector('dialog.sheet[open]');
+      a.ok(dlg?.textContent.includes('Dentist'), 'tapping a day shows its events');
+      find(dlg, 'button', 'Close').click();
+      find(v.root, '[role="radio"]', 'Agenda').click();
+      v.unmount();
+      clearToasts();
+    });
+    await withStore({ settings: SETTINGS }, async (store) => {
+      const v = mount(calendarView, store);
+      a.ok(v.root.querySelector('.notice').textContent.includes('isn’t connected yet'));
+      v.unmount();
     });
   }],
 ];

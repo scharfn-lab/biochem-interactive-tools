@@ -8,6 +8,7 @@ import grocery from './grocery.cases.js';
 import views from './views.cases.js';
 import themes from './themes.cases.js';
 import menu from './menu.cases.js';
+import calendar from './calendar.cases.js';
 
 export const SUITES = [
   ['schema', schema],
@@ -15,6 +16,7 @@ export const SUITES = [
   ['grocery', grocery],
   ['themes', themes],
   ['menu', menu],
+  ['calendar', calendar],
   ['security', security],
   ['sync', sync, { needs: 'localStorage' }],
   ['views', views, { needs: 'localStorage' }],
@@ -26,8 +28,8 @@ export const SITE_FILES = [
   'index.html', 'sw.js', 'manifest.webmanifest', 'CLAUDE.md', 'SETUP.md', 'icon.svg',
   'css/base.css', 'css/themes.css',
   'js/app.js', 'js/store.js', 'js/github.js', 'js/merge.js', 'js/schema.js', 'js/ui.js',
-  'js/people.js', 'js/grocery.js', 'js/themes.js', 'js/menu.js',
-  'js/views/home.js', 'js/views/settings.js', 'js/views/todos.js', 'js/views/chores.js', 'js/views/groceries.js', 'js/views/notes.js', 'js/views/menu.js',
+  'js/people.js', 'js/grocery.js', 'js/themes.js', 'js/menu.js', 'js/calendar.js',
+  'js/views/home.js', 'js/views/settings.js', 'js/views/todos.js', 'js/views/chores.js', 'js/views/groceries.js', 'js/views/notes.js', 'js/views/menu.js', 'js/views/calendar.js',
   ...['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings'].map((f) => `demo/${f}.json`),
-  'tests/suites.js', 'tests/schema.cases.js', 'tests/merge.cases.js', 'tests/sync.cases.js', 'tests/grocery.cases.js', 'tests/views.cases.js', 'tests/themes.cases.js', 'tests/menu.cases.js',
+  'tests/suites.js', 'tests/schema.cases.js', 'tests/merge.cases.js', 'tests/sync.cases.js', 'tests/grocery.cases.js', 'tests/views.cases.js', 'tests/themes.cases.js', 'tests/menu.cases.js', 'tests/calendar.cases.js',
 ];

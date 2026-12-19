@@ -380,8 +380,9 @@ export function setDemoMode(on) {
  */
 export function resolveRelativeDates(value, today) {
   if (typeof value === 'string') {
-    const m = value.match(/^@([+-]\d+)$/);
-    return m ? addDays(today, Number(m[1])) : value;
+    // "@+2" is a date; "@+2T18:00:00-05:00" is a time on that date.
+    const m = value.match(/^@([+-]\d+)(T.+)?$/);
+    return m ? addDays(today, Number(m[1])) + (m[2] || '') : value;
   }
   if (Array.isArray(value)) return value.map((v) => resolveRelativeDates(v, today));
   if (value && typeof value === 'object') {

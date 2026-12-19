@@ -27,6 +27,23 @@ The dashboard's code is public, at `https://scharfn-lab.github.io/biochem-intera
 
 The token is stored in this laptop's browser storage only. It is never sent anywhere except GitHub's API, never shown again, and never written into the code or a commit. To remove it, use **Settings → Disconnect…**. If the token is ever exposed, delete it on GitHub (same page as step 2) and make a new one.
 
+## 4. Calendar
+
+The data repo refreshes `data/calendar.json` from your calendar every 15 minutes with a GitHub Action. The dashboard only reads it, so add and change events in Google Calendar (or Outlook) as usual.
+
+**Google Calendar** (required)
+1. On a computer, open Google Calendar → the gear → **Settings**. Under **Settings for my calendars** on the left, pick the calendar to show.
+2. Scroll to **Integrate calendar** and copy **Secret address in iCal format** (ends in `basic.ics`). Treat it like a password: anyone with it can read that calendar. Don't paste it into chats, notes or commits. If it ever leaks, use **Reset** there and update the secret below.
+3. On GitHub, open the private `home-dashboard-data` repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `GCAL_ICS_URL`. Secret: paste the address. Save.
+
+**Outlook** (optional)
+1. In Outlook on the web: **Settings** → **Calendar** → **Shared calendars** → **Publish a calendar**. Choose the calendar and **Can view all details**, then **Publish**, and copy the **ICS** link.
+2. Add it as a second secret named `OUTLOOK_ICS_URL`.
+
+**First run:** in the data repo, open **Actions** → **Refresh calendar** → **Run workflow**. After about a minute the dashboard's Calendar tab and Home's Today card show your events. After that it runs by itself every 15 minutes (GitHub sometimes starts scheduled runs a few minutes late).
+
+To show several Google calendars (a shared family one, say), the simplest route is to put the events you want on one calendar. Only one Google address is read.
+
 ## Editing from your phones
 
 Open the `home-dashboard-data` repo in Claude Code and ask in plain English: "add oat milk to groceries", "put tacos on Thursday's dinner". The repo's `CLAUDE.md` teaches Claude the file formats. The laptop picks up changes within a minute, or right away when you tap the sync pill at the top.

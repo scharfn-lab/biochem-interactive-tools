@@ -1,6 +1,21 @@
 {
   "version": 1,
-  "generatedAt": null,
-  "sources": [],
-  "events": []
+  "generatedAt": "2026-12-19T12:00:00Z",
+  "sources": [
+    { "id": "google", "label": "Google Calendar", "ok": true },
+    { "id": "outlook", "label": "Outlook", "ok": true }
+  ],
+  "events": [
+    { "id": "demo:1", "source": "google", "title": "Coffee with Jordan", "start": "@+0T09:30:00-05:00", "end": "@+0T10:30:00-05:00", "allDay": false, "location": "Corner café" },
+    { "id": "demo:2", "source": "outlook", "title": "Team planning", "start": "@+0T13:00:00-05:00", "end": "@+0T14:00:00-05:00", "allDay": false },
+    { "id": "demo:3", "source": "google", "title": "Soccer practice", "start": "@+0T17:30:00-05:00", "end": "@+0T19:00:00-05:00", "allDay": false, "location": "Riverside Park" },
+    { "id": "demo:4", "source": "google", "title": "Trash pickup", "start": "@+1", "end": "@+2", "allDay": true },
+    { "id": "demo:5", "source": "google", "title": "Dentist", "start": "@+1T08:15:00-05:00", "end": "@+1T09:00:00-05:00", "allDay": false },
+    { "id": "demo:6", "source": "outlook", "title": "Quarterly review", "start": "@+2T10:00:00-05:00", "end": "@+2T11:30:00-05:00", "allDay": false },
+    { "id": "demo:7", "source": "google", "title": "Weekend trip", "start": "@+5", "end": "@+8", "allDay": true },
+    { "id": "demo:8", "source": "google", "title": "Book club", "start": "@+4T19:00:00-05:00", "end": "@+4T21:00:00-05:00", "allDay": false, "location": "Library" },
+    { "id": "demo:9", "source": "outlook", "title": "Late flight", "start": "@+9T22:00:00-05:00", "end": "@+10T01:30:00-05:00", "allDay": false },
+    { "id": "demo:10", "source": "google", "title": "Haircut", "start": "@-3T11:00:00-05:00", "end": "@-3T11:45:00-05:00", "allDay": false },
+    { "id": "demo:11", "source": "google", "title": "Game night", "start": "@+12T18:30:00-05:00", "end": "@+12T22:00:00-05:00", "allDay": false }
+  ]
 }

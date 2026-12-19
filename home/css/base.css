@@ -540,3 +540,35 @@ dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-h
    The panels themselves keep full height, so each still fills its half of the screen. */
 .menu-panel > * { zoom: calc(0.5 / var(--ui-scale)); } /* the Menu page stays at half its original size overall */
 .view-menu { grid-template-columns: minmax(0, 1.25fr) minmax(220px, 1fr); }
+
+/* ── Calendar ────────────────────────────────────────────────────────────── */
+
+.event-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 14px; align-items: center; min-height: var(--tap); padding: 8px 14px; border-left: 6px solid var(--who); }
+.event-time { font-weight: 650; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.event-text { display: grid; gap: 2px; min-width: 0; }
+.event-title { font-weight: 650; font-size: 1.08rem; overflow-wrap: anywhere; }
+.event-where { color: var(--text-muted); font-size: 0.92rem; }
+.section-title.is-today { color: var(--on-bg); }
+.home-item.event-item .event-when { min-width: 5.5em; }
+.home-subhead { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 6px 4px 0; }
+
+.view-calendar { min-height: 100%; }
+.month-grid {
+  display: grid; gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--weeks), minmax(96px, 1fr));
+}
+.month-head { text-align: center; font-weight: 650; padding: 4px; border-radius: 10px; background: var(--bg); color: var(--on-bg); }
+.month-cell {
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; overflow: hidden;
+  padding: 6px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+}
+.month-cell.is-outside { background: var(--surface-2); }
+.month-cell.is-outside .month-date { color: var(--text-muted); }
+.month-cell.is-today { border: 3px solid var(--accent); }
+.month-date { font-weight: 700; }
+.is-today .month-date { color: var(--text); }
+.month-event { font-size: 0.85rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border-left: 4px solid var(--who); border-radius: 4px; background: var(--surface-2); }
+.month-event.is-allday { background: var(--who); color: #fff; font-weight: 600; border-left: 0; }
+.month-more { font-size: 0.8rem; font-weight: 650; color: var(--text-muted); }

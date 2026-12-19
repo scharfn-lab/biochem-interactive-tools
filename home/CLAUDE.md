@@ -23,6 +23,7 @@ js/schema.js          pure: ids, NY-time dates, day math, chore recurrence (next
 js/themes.js          seasonal themes: THEME_RANGES (edit dates here), PALETTES, decorations, emblems, preview
 js/people.js          people + "both" from settings (names, colors); never hard-code a person
 js/grocery.js         pure: item matching (plurals), parseEntry("2 lb chicken"), aisle guessing, planAdd (merge duplicates)
+js/calendar.js        pure: events per day (multi-day, midnight endings), time labels, agenda, month grid
 js/menu.js            pure: week dates, menu slots, and the menu → grocery link (addMealToGroceries / removeMealFromGroceries)
 js/ui.js              h(), icon(), toast(+Undo), sheet(), confirmSheet(), stepper(), segmented(), suggestInput(), swipeToComplete(), fitList()
 js/views/*.js         one module per screen: export title, files, render(root, { store, navigate, rerender })
@@ -64,3 +65,8 @@ Open `home/tests/index.html` from a local server (`python -m http.server` in the
 - Deleting a library meal turns the menu slots that used it into plain text (`detachMeal`), because `validate.py` rejects menu slots that point at a missing meal.
 - "Add ingredients to groceries" is a per-device switch (`localStorage['hd:menu:addIngredients']`), not a setting, because it's a habit of whoever is using that screen.
 - **Menu page layout:** dinners only, Monday to Sunday down the left, and the shopping list on the right. Breakfast and lunch stay in the data but aren't shown. Each saved meal's ingredients are toggle chips (`toggleIngredient`), and each one adds or removes one item for that dinner. The right panel is `views/groceries.js`'s own `render()` in a panel. **Menu and Groceries are one tab:** there is no Groceries nav button, and `#/groceries` is an alias for `#/menu` (`ALIASES` in app.js). The whole app is drawn at 75% (`--ui-scale` on body, with the height divided back out), and the Menu page at 50% of the original (`.menu-panel > *`). The user asked for both and finds the smaller buttons fine to tap. The shopping panel shows an Add button (typing happens in a window) and the first 7 staples (`QUICK_COUNT`). Both panels scroll on their own, and `keepScroll()` keeps their positions across re-renders.
+
+## Calendar
+
+- `calendar.json` is written only by the data repo's Action (`scripts/fetch_calendar.py`, every 15 minutes) and the dashboard never writes it. Times arrive already in New York time with an offset, so `js/calendar.js` reads dates and clock times straight from the text and never converts time zones.
+- A failed feed keeps its last events and sets `sources[].ok: false`. The Calendar screen shows a notice when that happens.

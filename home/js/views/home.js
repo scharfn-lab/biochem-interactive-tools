@@ -4,14 +4,15 @@
 
 import { h, icon, fitList } from '../ui.js';
 import { fillEmblem } from '../themes.js';
-import { todayISO, longDate, choreStatus, TZ } from '../schema.js';
+import { todayISO, longDate, choreStatus, TZ, addDays } from '../schema.js';
+import { eventsOn, timeLabel } from '../calendar.js';
 import { person } from '../people.js';
 import { markDone } from './chores.js';
 import { complete } from './todos.js';
 import { isExpired } from './notes.js';
 
 export const title = 'Home';
-export const files = ['todos', 'chores', 'notes', 'meals', 'menu', 'countdowns', 'calendar'];
+export const files = ['todos', 'chores', 'notes', 'meals', 'menu', 'countdowns', 'calendar', 'settings'];
 
 export function render(root, { store, navigate }) {
   const settings = store.settings();
@@ -43,7 +44,7 @@ export function render(root, { store, navigate }) {
 
   // ── Column 2: agenda, chores ──
   const col2 = h('div', { class: 'home-col' },
-    agendaCard(store, today),
+    agendaCard(store, settings, today, cleanups),
     choresCard(store, settings, today, cleanups));
 
   // ── Column 3: to-dos, countdowns, pinned notes ──
@@ -74,14 +75,32 @@ function dinnerCard(store, today, navigate) {
       : h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => navigate('menu') }, 'Nothing planned. Pick something'));
 }
 
-function agendaCard(store, today) {
+// Today's events, then tomorrow's under a small heading; fitList trims what doesn't fit.
+function agendaCard(store, settings, today, cleanups) {
   const cal = store.doc('calendar');
-  const events = (cal.events || []).filter((e) => e.start.slice(0, 10) === today);
+  const events = cal.events || [];
+  const use24 = Boolean(settings.display?.clock24h);
+  const tomorrow = addDays(today, 1);
+  const row = (e, iso) => h('li', {}, h('div', {
+    class: 'home-item event-item', style: `--who:${settings.calendarColors?.[e.source] || 'var(--accent)'}`,
+  },
+  h('span', { class: 'sub event-when' }, timeLabel(e, iso, use24)),
+  h('span', { class: 'grow' }, e.title)));
+  const todays = eventsOn(events, today);
+  const tomorrows = eventsOn(events, tomorrow);
+  const items = [
+    ...todays.map((e) => row(e, today)),
+    ...(tomorrows.length ? [h('li', { class: 'home-subhead' }, 'Tomorrow'), ...tomorrows.map((e) => row(e, tomorrow))] : []),
+  ];
+  const list = h('ul', { class: 'home-list' }, items);
+  const more = h('div', { class: 'home-more' });
+  if (items.length) cleanups.push(fitList(list, more, (n) => (n ? `+${n} more on the calendar` : '')));
+  const empty = cal.generatedAt ? 'Nothing on the calendar today or tomorrow.' : 'Your calendar appears here once it’s connected (see “Calendar” in SETUP.md).';
   return h('section', { class: 'card home-card grow', 'aria-label': 'Today' },
     cardHeader('Today', '#/calendar'),
-    events.length
-      ? h('ul', { class: 'home-list' }, events.map((e) => h('li', {}, h('div', { class: 'home-item' }, h('span', { class: 'grow' }, e.title)))))
-      : h('p', { class: 'soon' }, cal.generatedAt ? 'Nothing on the calendar today.' : 'Your calendar appears here once it’s connected (build phase 4).'));
+    items.length && !todays.length ? h('p', { class: 'soon' }, 'Nothing today.') : null,
+    items.length ? list : h('p', { class: 'soon' }, empty),
+    items.length ? more : null);
 }
 
 function choresCard(store, settings, today, cleanups) {
