@@ -3,6 +3,7 @@
 // shows "+N more" instead. Chores and to-dos can be completed right here with one tap.
 
 import { h, icon, fitList } from '../ui.js';
+import { fillEmblem } from '../themes.js';
 import { todayISO, longDate, choreStatus, TZ } from '../schema.js';
 import { person } from '../people.js';
 import { markDone } from './chores.js';
@@ -34,7 +35,7 @@ export function render(root, { store, navigate }) {
   cleanups.push(() => clearInterval(timer));
 
   const col1 = h('div', { class: 'home-col' },
-    h('section', { class: 'card clock-card' }, clock, dateLine),
+    clockCard(clock, dateLine),
     h('section', { class: 'card home-card', 'aria-label': 'Weather' },
       h('h2', {}, 'Weather'),
       h('p', { class: 'soon' }, `Current conditions and a 5-day forecast for ${settings.weather?.name || 'your town'} arrive in build phase 5.`)),
@@ -149,4 +150,13 @@ function notesCard(store, today, cleanups) {
     cardHeader('Notes', '#/notes', h('span', { 'aria-hidden': 'true' }, icon('pin'))),
     pinned.length ? list : h('p', { class: 'soon' }, 'Pin a note to show it here.'),
     pinned.length ? more : null);
+}
+
+function clockCard(clock, dateLine) {
+  // The seasonal emblem sits beside the time, never on top of it.
+  const emblem = h('div', { class: 'theme-emblem', 'aria-hidden': 'true' });
+  fillEmblem(emblem);
+  return h('section', { class: 'card clock-card', style: 'display:flex;align-items:center;gap:12px' },
+    h('div', { style: 'flex:1;min-width:0' }, clock, dateLine),
+    emblem);
 }

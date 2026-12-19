@@ -20,6 +20,7 @@ js/github.js          Contents API client, token storage, redact()
 js/store.js           cache + offline queue + 3 s batching + polling + conflict retry (class Store, singleton `store`)
 js/merge.js           pure: applyOps(remote, pending) merge-by-id, commitMessage()
 js/schema.js          pure: ids, NY-time dates, day math, chore recurrence (nextDue/completeChore/reopenChore), friendlyDate
+js/themes.js          seasonal themes: THEME_RANGES (edit dates here), PALETTES, decorations, emblems, preview
 js/people.js          people + "both" from settings (names, colors); never hard-code a person
 js/grocery.js         pure: item matching (plurals), parseEntry("2 lb chicken"), aisle guessing, planAdd (merge duplicates)
 js/ui.js              h(), icon(), toast(+Undo), sheet(), confirmSheet(), stepper(), segmented(), suggestInput(), swipeToComplete(), fitList()
@@ -46,3 +47,11 @@ Open `home/tests/index.html` from a local server (`python -m http.server` in the
 - **Quick-add boxes** use `suggestInput()`. They carry `data-focus-key`, so focus and typed text survive a re-render.
 - **Destructive actions** (delete, clear checked) happen at once and show a toast with Undo, which puts the same items back with the same ids.
 - The view tests (`tests/views.cases.js`) render screens into a hidden box and tap their buttons against an isolated test store. Add a case when you add a screen.
+
+## Seasonal themes
+
+- **Changing dates:** edit `THEME_RANGES` at the top of `js/themes.js`. Endpoints are `"MM-DD"` or `"memorialDay±N"`, and a range may wrap past New Year. `tests/themes.cases.js` checks every day from 2025 to 2040 for gaps and overlaps.
+- **Palettes:** palettes live in `PALETTES` as plain colors, and the contrast test checks every pair at WCAG AA. Cards stay light in every theme.
+- **Text on the page background:** text placed directly on the background must use `--on-bg` / `--on-bg-muted` and have `background: var(--bg)`, so decorations never pass behind it (see `.section-title` and `.toolbar > .muted`).
+- **Decorations:** `decorFor()` builds them, they draw in `#decor` (behind everything, `pointer-events: none`), and they hold still under reduced motion.
+- **Birthday themes:** `birthdayA` and `birthdayB` are generic. Whose birthday each one is comes from `settings.people[].theme`. Never put names in this repo.

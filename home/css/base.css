@@ -21,8 +21,14 @@
   --warn-soft: #FFF1D6;
   --warn-border: #D9A441;
   --ok: #2F6F5E;
+  --on-bg: var(--text);              /* text placed directly on the page background */
+  --on-bg-muted: var(--text-muted);
+  --topbar-bg: var(--bg);
+  --topbar-text: var(--text);
   --nav-bg: #FFFFFF;
-  --nav-active: var(--accent);
+  --nav-text: var(--text-muted);
+  --nav-active-bg: var(--accent-soft);
+  --nav-active-text: #22594A;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.06);
 
   /* People (replaced at runtime from settings.json → people[].color) */
@@ -92,6 +98,7 @@ button, .btn, .bottomnav a, .chip { user-select: none; -webkit-user-select: none
 
 .topbar {
   position: relative; z-index: 2;
+  background: var(--topbar-bg); color: var(--topbar-text);
   display: flex; align-items: center; justify-content: space-between; gap: var(--gap);
   padding: 0 clamp(12px, 1.5vw, 24px);
 }
@@ -136,11 +143,11 @@ button, .btn, .bottomnav a, .chip { user-select: none; -webkit-user-select: none
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-height: var(--tap);
   border-radius: 14px;
-  color: var(--text-muted); text-decoration: none;
+  color: var(--nav-text); text-decoration: none;
   font-size: 0.82rem; font-weight: 600;
 }
 .bottomnav a .icon { width: 1.7rem; height: 1.7rem; }
-.bottomnav a[aria-current="page"] { color: var(--nav-active); background: var(--accent-soft); }
+.bottomnav a[aria-current="page"] { color: var(--nav-active-text); background: var(--nav-active-bg); }
 .bottomnav a:active { transform: scale(0.97); }
 
 /* ── Buttons ─────────────────────────────────────────────────────────────── */
@@ -310,7 +317,7 @@ body.night #night-dim { opacity: var(--night-dim, 0.55); }
 /* ── Toolbar rows ────────────────────────────────────────────────────────── */
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 4px 10px; font: 650 1.05rem/1.2 var(--font-display); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 4px 10px; padding: 4px 10px; border-radius: 10px; background: var(--bg); font: 650 1.05rem/1.2 var(--font-display); color: var(--on-bg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .section-title:first-child { margin-top: 4px; }
 
 /* ── List rows (to-dos, chores, groceries) ───────────────────────────────── */
@@ -453,3 +460,11 @@ dialog.sheet {
   max-height: calc(100dvh - 48px - env(keyboard-inset-height, 0px));
 }
 dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-height, 0px)); }
+
+/* Text placed straight on the page background (not in a card) gets a solid backing in the
+   background color, so seasonal decorations can never pass behind it. */
+.toolbar > .muted, .toolbar > span:not([class]) {
+  color: var(--on-bg-muted); background: var(--bg); padding: 4px 10px; border-radius: 10px;
+}
+.section-title > span:not([class]) { color: inherit; }
+.section-title .muted { color: var(--on-bg-muted); }

@@ -8,6 +8,10 @@ import {
   GitHubClient, getCredentials, saveCredentials, forgetToken, redact, DEFAULT_REPO,
 } from '../github.js';
 import { clearCache, setDemoMode } from '../store.js';
+import {
+  THEME_IDS, activeThemeId, themeLabel, rangeText, previewThemes, nextPreview, stopPreview,
+} from '../themes.js';
+import { todayISO } from '../schema.js';
 
 export const title = 'Settings';
 export const files = ['settings'];
@@ -17,7 +21,7 @@ const SETUP_GUIDE = 'https://github.com/scharfn-lab/biochem-interactive-tools/bl
 export function render(root, { store, navigate }) {
   root.classList.add('stack');
   root.append(connectionCard(store, navigate));
-  if (store.mode !== 'none') root.append(staplesCard(store), displayCard(store), aboutCard(store));
+  if (store.mode !== 'none') root.append(themeCard(store), staplesCard(store), displayCard(store), aboutCard(store));
 }
 
 function connectionCard(store, navigate) {
@@ -218,5 +222,55 @@ function displayCard(store) {
       h('input', { type: 'checkbox', checked: Boolean(display.clock24h), onchange: (e) => set({ clock24h: e.target.checked }, '24-hour clock') })),
     h('div', { class: 'switch' }, h('span', { style: 'font-weight:600' }, 'To-dos shown on Home'),
       stepper({ value: display.homeTodoCount || 5, min: 1, max: 10, label: 'to-dos on Home', onChange: (v) => set({ homeTodoCount: v }, 'home to-do count') })),
-    h('p', { class: 'muted' }, 'Wake lock and night mode arrive in phase 5, and seasonal themes in phase 6.'));
+    h('p', { class: 'muted' }, 'Wake lock and night mode arrive in phase 5.'));
+}
+
+// ── Seasonal theme ──────────────────────────────────────────────────────────
+
+function themeCard(store) {
+  const settings = store.settings();
+  const today = todayISO();
+  const year = Number(today.slice(0, 4));
+  const override = settings.theme?.override || 'auto';
+  const current = activeThemeId(settings, today);
+  const reduce = Boolean(settings.display?.reduceMotion);
+
+  const startPreview = () => {
+    const bar = h('div', { class: 'preview-bar', role: 'status', 'aria-live': 'polite' });
+    const label = h('span', {});
+    bar.append(label,
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => nextPreview() }, 'Next'),
+      h('button', { class: 'btn', type: 'button', onclick: () => stopPreview() }, 'Stop'));
+    document.body.append(bar);
+    previewThemes(store, {
+      ms: 6000,
+      onStep: (i, id) => { label.textContent = `Previewing ${themeLabel(id, settings)} (${i + 1} of ${THEME_IDS.length})`; },
+      onEnd: () => bar.remove(),
+    });
+  };
+
+  return h('section', { class: 'card stack' },
+    h('h2', {}, 'Seasonal theme'),
+    h('p', { style: 'margin:0' },
+      'Showing ', h('strong', {}, themeLabel(current, settings)),
+      override === 'auto' ? ` (${rangeText(current, current === 'newYear' && today.slice(5, 7) === '01' ? year - 1 : year)}), chosen by today’s date.` : ', chosen in the setting below.'),
+    h('div', { class: 'field', style: 'margin:0' }, h('span', {}, 'Theme'),
+      segmented({
+        label: 'Theme',
+        value: override,
+        options: [{ value: 'auto', label: 'Auto (by date)' }, ...THEME_IDS.map((id) => ({ value: id, label: themeLabel(id, settings) }))],
+        onChange: (v) => store.setSetting('theme', { ...settings.theme, override: v }, { verb: 'set theme to', name: v }),
+      })),
+    h('div', { class: 'btn-row' },
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: startPreview }, '▶ Preview all themes'),
+      h('span', { class: 'muted' }, 'Shows each theme for a few seconds on this screen only.')),
+    h('label', { class: 'switch' }, h('span', {}, h('strong', {}, 'Reduce animations'), h('br'), h('small', { class: 'muted' }, 'Keeps the decorations still. Also follows Windows’ “Animation effects” setting.')),
+      h('input', {
+        type: 'checkbox', checked: reduce,
+        onchange: (e) => store.setSetting('display', { ...store.settings().display, reduceMotion: e.target.checked }, { verb: 'changed', name: 'reduce animations' }),
+      })),
+    h('details', {},
+      h('summary', { style: 'min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer' }, 'When each theme runs'),
+      h('ul', { style: 'margin:0;padding-left:1.2em;line-height:1.8' },
+        THEME_IDS.map((id) => h('li', {}, h('strong', {}, themeLabel(id, settings)), `: ${rangeText(id, year)}`)))));
 }

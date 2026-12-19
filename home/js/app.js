@@ -8,6 +8,7 @@
 
 import { store } from './store.js';
 import { h, toast, keepFocusedFieldVisible } from './ui.js';
+import { startThemes } from './themes.js';
 
 const VIEWS = ['home', 'todos', 'chores', 'groceries', 'menu', 'calendar', 'notes', 'settings'];
 const DEFAULT_VIEW = 'home';
@@ -172,6 +173,7 @@ async function start() {
   // Show cached data immediately; init() then syncs in the background.
   const ready = store.init();
   if (store.mode !== 'github') await ready;
+  startThemes(store); // the cached settings are already loaded, so the right theme shows at once
   showView(routeName());
 
   if ('serviceWorker' in navigator) {

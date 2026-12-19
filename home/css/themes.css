@@ -1,11 +1,113 @@
-/* themes.css — seasonal palettes and the decoration layer (filled in during build phase 6).
+/* themes.css — the moving decorations and the strip under the top bar for each seasonal theme.
+   Palettes are set by js/themes.js (custom properties on <html>, data-theme="…").
    Rules every theme follows:
-     • it only overrides the custom properties defined at the top of base.css;
-     • #decor sits behind the content (z-index 0) and has pointer-events: none, so
-       decorations can never cover or block a button;
-     • animation stops under prefers-reduced-motion or body.reduce-motion. */
+     • #decor sits behind all content (z-index 0) and has pointer-events: none, so it can
+       never cover or block a button. Cards are opaque, and text that sits directly on the
+       background has a solid backing (base.css), so decorations never pass behind text.
+     • Only transform and opacity animate (cheap enough to run all day).
+     • Animation stops under prefers-reduced-motion or the "Reduce animations" setting;
+       the shapes then stay still where they are. */
 
 #decor {
   position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
 }
-body.reduce-motion #decor * { animation: none !important; }
+#decor .d {
+  position: absolute; left: var(--l); top: var(--t);
+  width: var(--s); height: var(--s);
+  color: var(--c); opacity: var(--o);
+  will-change: transform;
+}
+#decor .fall    { animation: d-fall var(--dur) linear var(--delay) infinite; }
+#decor .rise    { animation: d-rise var(--dur) linear var(--delay) infinite; }
+#decor .drift   { animation: d-drift var(--dur) linear var(--delay) infinite; }
+#decor .twinkle { animation: d-twinkle var(--dur) ease-in-out var(--delay) infinite; }
+#decor .still   { transform: translate(-50%, 0); }
+
+/* Each shape rests at (--x, --y); the animations carry it from off one edge to off the other. */
+@keyframes d-fall {
+  from { transform: translate(0, calc(-1 * var(--y) - 12vh)) rotate(0deg); }
+  50%  { transform: translate(var(--sway), calc(50vh - var(--y))) rotate(calc(var(--spin) / 2)); }
+  to   { transform: translate(0, calc(112vh - var(--y))) rotate(var(--spin)); }
+}
+@keyframes d-rise {
+  from { transform: translate(0, calc(112vh - var(--y))) rotate(-6deg); }
+  50%  { transform: translate(var(--sway), calc(50vh - var(--y))) rotate(6deg); }
+  to   { transform: translate(0, calc(-1 * var(--y) - 14vh)) rotate(-6deg); }
+}
+@keyframes d-drift {
+  from { transform: translate(calc(-1 * var(--x) - 12vw), 0); }
+  25%  { transform: translate(calc(25vw - var(--x)), -4vh) scaleY(0.8); }
+  50%  { transform: translate(calc(50vw - var(--x)), 2vh); }
+  75%  { transform: translate(calc(75vw - var(--x)), -3vh) scaleY(0.8); }
+  to   { transform: translate(calc(112vw - var(--x)), 0); }
+}
+@keyframes d-twinkle {
+  0%, 100% { opacity: calc(var(--o) * 0.25); transform: scale(0.7); }
+  50%      { opacity: var(--o); transform: scale(1); }
+}
+
+body.reduce-motion #decor .d,
+body.reduce-motion .topbar::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #decor .d, .topbar::after { animation: none !important; }
+}
+
+/* ── The strip under the top bar ─────────────────────────────────────────── */
+
+.topbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  pointer-events: none;
+}
+
+/* Christmas: a string of lights that slowly change color. */
+[data-theme="christmas"] .topbar::after {
+  height: 8px;
+  background:
+    radial-gradient(circle at 50% 55%, #FF4D5E 0 3.2px, transparent 4px) 0 0 / 72px 8px,
+    radial-gradient(circle at 50% 55%, #FFD166 0 3.2px, transparent 4px) 24px 0 / 72px 8px,
+    radial-gradient(circle at 50% 55%, #6EE7A8 0 3.2px, transparent 4px) 48px 0 / 72px 8px,
+    linear-gradient(#5C7A68, #5C7A68) 0 1px / 100% 1px no-repeat;
+  animation: lights 4s steps(1) infinite;
+}
+@keyframes lights {
+  50% { background-position: 24px 0, 48px 0, 0 0, 0 1px; }
+}
+
+/* New Year: a slow gold and silver shimmer. */
+[data-theme="newYear"] .topbar::after {
+  height: 6px;
+  background: linear-gradient(90deg, #B8912F, #F4E3A1, #D9DEE7, #F4E3A1, #B8912F, #F4E3A1, #D9DEE7) 0 0 / 200% 100%;
+  animation: shimmer 8s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+[data-theme="valentines"] .topbar::after { height: 6px; background: repeating-linear-gradient(90deg, #FF8FAB 0 30px, #FBE3EA 30px 40px); }
+[data-theme="stPatricks"] .topbar::after { height: 6px; background: linear-gradient(90deg, #E63946, #F4A261, #F6D743, #3DA35D, #3A86FF, #6A4C93); }
+[data-theme="birthdayA"] .topbar::after { height: 6px; background: repeating-linear-gradient(90deg, #F28AB2 0 24px, #B990E0 24px 48px, #F4C95D 48px 72px, #FF9E80 72px 96px); }
+[data-theme="birthdayB"] .topbar::after { height: 6px; background: repeating-linear-gradient(-45deg, #2BB3C0 0 10px, #F6C445 10px 20px, #F07167 20px 30px, #DDF1F3 30px 40px); }
+[data-theme="summer"] .topbar::after { height: 6px; background: linear-gradient(90deg, #0B8BC2, #8FD3EA, #FFB703, #FB8500, #FFB703, #8FD3EA, #0B8BC2); }
+[data-theme="halloween"] .topbar::after { height: 6px; background: repeating-linear-gradient(90deg, #F97316 0 18px, #7C3AED 18px 36px, #140C1E 36px 40px); }
+[data-theme="thanksgiving"] .topbar::after { height: 6px; background: linear-gradient(90deg, #8C3B12, #C2571A, #D99A2B, #F2C14E, #D99A2B, #C2571A, #8C3B12); }
+
+/* ── Birthday banner and Home emblem ─────────────────────────────────────── */
+
+.banner {
+  flex: 1; margin: 0; text-align: center;
+  font: 700 clamp(1.1rem, 1.6vw, 1.7rem)/1.1 var(--font-display);
+  color: var(--topbar-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.theme-emblem { flex: none; width: clamp(64px, 7.5vw, 140px); align-self: center; }
+.theme-emblem:empty { display: none; }
+.theme-emblem svg { display: block; width: 100%; height: auto; }
+
+/* The "Preview all themes" bar. */
+.preview-bar {
+  position: fixed; z-index: 60; top: calc(var(--topbar-h) + 10px); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 8px 8px 20px; border-radius: 16px;
+  background: #1F1B16; color: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  font-weight: 650;
+}
+.preview-bar .btn { min-height: 48px; }
+.preview-bar .btn-quiet { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.35); }

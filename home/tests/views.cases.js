@@ -9,6 +9,8 @@ import * as choresView from '../js/views/chores.js';
 import * as groceriesView from '../js/views/groceries.js';
 import * as notesView from '../js/views/notes.js';
 import * as homeView from '../js/views/home.js';
+import * as settingsView from '../js/views/settings.js';
+import { stopPreview } from '../js/themes.js';
 
 const CATS = ['Produce', 'Bakery', 'Meat & Seafood', 'Dairy & Eggs', 'Frozen', 'Pantry', 'Household', 'Other'];
 const SETTINGS = {
@@ -208,6 +210,27 @@ export default [
       a.equal(store.items('chores')[0].lastCompleted, today);
       v.unmount();
       clearToasts();
+    });
+  }],
+  ['Settings: theme override saves; Preview all themes steps through and stops', async (a) => {
+    await withStore({ settings: { ...SETTINGS, theme: { override: 'auto' }, display: { reduceMotion: false } } }, async (store) => {
+      const v = mount(settingsView, store);
+      find(v.root, '[role="radio"]', 'Halloween').click();
+      a.equal(store.settings().theme.override, 'halloween');
+      v.rerender();
+      a.ok(v.root.textContent.includes('Showing Halloween'), 'card names the chosen theme');
+      find(v.root, 'button', 'Preview all themes').click();
+      const bar = document.querySelector('.preview-bar');
+      a.ok(bar?.textContent.includes('(1 of 9)'), 'preview starts at the first theme');
+      a.equal(document.documentElement.dataset.theme, 'christmas');
+      find(bar, 'button', 'Next').click();
+      a.ok(bar.textContent.includes('(2 of 9)'));
+      a.equal(document.documentElement.dataset.theme, 'newYear');
+      find(bar, 'button', 'Stop').click();
+      a.ok(!document.querySelector('.preview-bar'), 'bar removed');
+      a.equal(document.documentElement.dataset.theme, 'halloween', 'back to the chosen theme');
+      v.unmount();
+      stopPreview();
     });
   }],
 ];
