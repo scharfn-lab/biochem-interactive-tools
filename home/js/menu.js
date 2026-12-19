@@ -172,3 +172,22 @@ export function slotChangeGroceries(groceries, meals, key, oldValue, newValue, {
   }
   return { puts: [...puts.values()], dels: [...dels], added, removed };
 }
+
+// ── One ingredient at a time (the toggle chips under each dinner) ───────────
+
+/** 'on' if this slot put the ingredient on the list, 'bought' if that item is checked off, else 'off'. */
+export function ingredientState(groceries, slot, name) {
+  const g = groceries.find((x) => sameItem(x.item, name) && (x.fromMeals || []).some((f) => f.slot === slot));
+  if (!g) return 'off';
+  return g.checked ? 'bought' : 'on';
+}
+
+/** Adds just one of a meal's ingredients for a slot. Returns { puts }. */
+export function addIngredient(groceries, meal, slot, ing) {
+  return addMealToGroceries(groceries, { ...meal, ingredients: [ing] }, slot);
+}
+
+/** Takes back just one ingredient this slot added (same rules as removeMealFromGroceries). */
+export function removeIngredient(groceries, slot, name) {
+  return removeMealFromGroceries(groceries.filter((g) => sameItem(g.item, name)), slot);
+}

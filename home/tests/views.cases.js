@@ -245,11 +245,15 @@ export default [
       clearToasts();
       const v = mount(menuView, store);
       const date = weekDates(todayISO())[6]; // Sunday of this week
-      const cells = v.root.querySelectorAll('.menu-cell.slot-dinner');
-      a.equal(cells.length, 7, 'seven dinner cells');
-      cells[6].click();
+      const rows = v.root.querySelectorAll('.dinner-row');
+      a.equal(rows.length, 7, 'seven dinners down the page');
+      a.ok(v.root.querySelector('.shop-panel .grocery-row'), 'shopping list beside them');
+      rows[6].querySelector('.dinner-meal').click();
       const dlg = document.querySelector('dialog.sheet[open]');
       a.ok(dlg, 'picker opens');
+      const all = dlg.querySelector('.switch input');
+      all.checked = true;
+      all.dispatchEvent(new Event('change'));
       find(dlg, '.chip', 'Tacos').click();
       a.deepEqual(store.items('menu')[0].dinner, { meal: 'ml_tacos001' });
       a.equal(store.items('menu')[0].id, date);
@@ -259,8 +263,8 @@ export default [
       a.ok(document.querySelector('#toasts').textContent.includes('2 items added to groceries'));
 
       v.rerender();
-      a.ok(v.root.querySelectorAll('.menu-cell.slot-dinner')[6].textContent.includes('on list'), 'cell shows it’s on the list');
-      v.root.querySelectorAll('.menu-cell.slot-dinner')[6].click();
+      a.equal(v.root.querySelectorAll('.dinner-row')[6].querySelectorAll('.ing-toggle.is-on').length, 2, 'both chips show as on the list');
+      v.root.querySelectorAll('.dinner-row')[6].querySelector('.dinner-meal').click();
       find(document.querySelector('dialog.sheet[open]'), 'button', 'Clear').click();
       a.equal(store.items('menu').length, 0, 'empty day removed');
       a.deepEqual(store.items('groceries').map((x) => [x.item, x.qty]), [['Ground beef', 1]], 'back to how it was');
@@ -272,29 +276,28 @@ export default [
       clearToasts();
     });
   }],
-  ['Menu: text slots and the "add ingredients" switch', async (a) => {
-    const TACOS = { id: 'ml_tacos001', name: 'Tacos', ingredients: [{ name: 'Lettuce', qty: 1, unit: '', category: 'Produce' }], tags: [], recipeUrl: '', notes: '', createdAt: T, updatedAt: T };
+  ['Menu: dinners only, ingredient chips toggle items one at a time', async (a) => {
+    const TACOS = { id: 'ml_tacos001', name: 'Tacos', ingredients: [{ name: 'Lettuce', qty: 1, unit: '', category: 'Produce' }, { name: 'Salsa', qty: null, unit: '', category: 'Other' }], tags: [], recipeUrl: '', notes: '', createdAt: T, updatedAt: T };
+    localStorage.removeItem('hd:menu:addIngredients');
     await withStore({ settings: SETTINGS, meals: { version: 1, items: [TACOS] }, menu: { version: 1, items: [] }, groceries: { version: 1, items: [] } }, async (store) => {
       const v = mount(menuView, store);
-      v.root.querySelectorAll('.menu-cell.slot-lunch')[6].click();
-      find(document.querySelector('dialog.sheet[open]'), '.chip', 'Leftovers').click();
-      a.deepEqual(store.items('menu')[0].lunch, { text: 'Leftovers' });
+      a.ok(!v.root.textContent.includes('Breakfast') && !v.root.textContent.includes('Lunch'), 'no breakfast or lunch rows');
+      v.root.querySelectorAll('.dinner-row')[6].querySelector('.dinner-meal').click(); // Sunday: never in the past this week
+      find(document.querySelector('dialog.sheet[open]'), '.chip', 'Tacos').click();
+      a.equal(store.items('groceries').length, 0, 'nothing added until a chip is tapped');
       v.rerender();
-      v.root.querySelectorAll('.menu-cell.slot-dinner')[6].click(); // Sunday: never in the past this week
-      const dlg = document.querySelector('dialog.sheet[open]');
-      const sw = dlg.querySelector('.switch input');
-      sw.checked = false;
-      sw.dispatchEvent(new Event('change'));
-      find(dlg, '.chip', 'Tacos').click();
-      a.deepEqual(store.items('menu')[0].dinner, { meal: 'ml_tacos001' });
-      a.equal(store.items('groceries').length, 0, 'switch off: nothing added');
+      const chip = () => find(v.root, '.ing-toggle', 'Lettuce');
+      a.equal(chip().getAttribute('aria-pressed'), 'false');
+      chip().click();
+      a.deepEqual(store.items('groceries').map((g) => g.item), ['Lettuce']);
       v.rerender();
-      const shop = find(v.root, 'button', 'ingredients');
-      a.ok(shop, '"Add 1 meal’s ingredients" button appears');
-      shop.click();
-      a.equal(store.items('groceries').length, 1);
-      a.equal(store.items('groceries')[0].fromMeals[0].meal, 'ml_tacos001');
-      localStorage.removeItem('hd:menu:addIngredients');
+      a.equal(chip().getAttribute('aria-pressed'), 'true');
+      a.ok(find(v.root, '.shop-panel .grocery-row', 'Lettuce'), 'shows in the shopping list panel');
+      chip().click();
+      a.equal(store.items('groceries').length, 0, 'second tap takes it back off');
+      v.rerender();
+      find(v.root, 'button', 'Add all for 1 dinner').click();
+      a.equal(store.items('groceries').length, 2, 'Add all fills the rest');
       v.unmount();
       clearToasts();
     });

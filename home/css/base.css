@@ -471,46 +471,49 @@ dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-h
 
 /* ── Menu: the week grid and the meal library ────────────────────────────── */
 
-.view-menu { height: 100%; display: flex; flex-direction: column; gap: var(--gap); }
-.menu-week { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+.view-menu {
+  height: 100%; display: grid; gap: var(--gap);
+  grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr);
+}
+.menu-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 2px 4px 12px; }
+.shop-panel .section-title { margin-top: 4px; }
 .week-nav { display: flex; align-items: center; gap: 6px; }
 .week-nav .btn-icon { font-size: 1.8rem; line-height: 1; }
 .week-label { min-width: 15em; }
 .week-label:disabled { opacity: 1; cursor: default; }
 .week-label small { font-weight: 500; }
-.menu-grid {
-  flex: 1; min-height: 0;
-  display: grid; gap: 8px;
-  grid-template-columns: 7.5em repeat(7, minmax(0, 1fr));
-  grid-template-rows: auto minmax(84px, 1fr) minmax(84px, 1fr) minmax(104px, 1.35fr);
+.dinner-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dinner-row {
+  display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
 }
-.menu-day, .menu-slot-name {
-  display: flex; flex-direction: column; justify-content: center; align-items: center;
-  padding: 6px; border-radius: 12px; background: var(--bg); color: var(--on-bg); font-weight: 600;
+.dinner-row.is-today { border: 3px solid var(--accent); }
+.dinner-row.is-past { background: var(--surface-2); }
+.dinner-row.is-past .dinner-meal { color: var(--text-muted); }
+.dinner-date { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--tap); border-radius: 12px; background: var(--surface-2); font-weight: 600; }
+.dinner-date strong { font-size: 1.05rem; }
+.dinner-date span { font-size: 0.9rem; color: var(--text-muted); }
+.is-today .dinner-date { background: var(--accent); color: var(--accent-text); }
+.is-today .dinner-date span { color: var(--accent-text); }
+.dinner-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dinner-meal {
+  display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 4px 12px; width: 100%;
+  border: 0; border-radius: 12px; background: transparent; color: var(--text); text-align: left; cursor: pointer;
+  font: 650 1.3rem/1.2 var(--font-display);
 }
-.menu-day strong { font-size: 1.05rem; }
-.menu-day span { color: var(--on-bg-muted); font-size: 0.92rem; }
-.menu-day.is-today { background: var(--accent); color: var(--accent-text); }
-.menu-day.is-today span { color: var(--accent-text); }
-.menu-slot-name { align-items: flex-start; font: 650 1.02rem/1.2 var(--font-display); }
-.menu-cell {
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px;
-  min-height: var(--tap); padding: 10px 12px; text-align: left;
-  border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text);
-  box-shadow: var(--shadow); font: inherit; cursor: pointer; overflow: hidden;
+.dinner-meal.is-text { font-style: italic; font-weight: 600; }
+.dinner-meal.is-empty { color: var(--text-muted); font-size: 1.05rem; font-weight: 600; border: 2px dashed var(--border); }
+.ing-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ing-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 4px 14px 4px 10px;
+  border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--text);
+  font: 600 0.98rem/1.1 var(--font); cursor: pointer;
 }
-.menu-cell.is-today { border: 3px solid var(--accent); }
-.menu-cell.is-past { background: var(--surface-2); }
-.menu-cell.is-past .menu-cell-name { color: var(--text-muted); }
-.menu-cell-name {
-  font-weight: 650; font-size: 1.02rem; line-height: 1.2;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
-}
-.slot-dinner .menu-cell-name { font-size: 1.12rem; }
-.menu-cell:not(.is-meal).is-set .menu-cell-name { font-style: italic; font-weight: 600; }
-.menu-cell-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
-.menu-cell-tag .icon { width: 16px; height: 16px; }
-.menu-cell-add { align-self: center; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px dashed var(--border); color: var(--text-muted); }
+.ing-toggle small { color: var(--text-muted); font-weight: 500; }
+.ing-toggle .icon { width: 18px; height: 18px; color: var(--text-muted); }
+.ing-toggle.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.ing-toggle.is-on .icon { color: var(--text); }
+.ing-toggle.is-bought { background: var(--surface-2); color: var(--text-muted); text-decoration: line-through; }
 .menu-current { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); }
 .menu-current .grow { flex: 1; min-width: 10em; }
 
@@ -522,7 +525,13 @@ dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-h
 .aisle-select { min-height: var(--tap); }
 
 @media (max-width: 1000px) {
-  .menu-grid { grid-template-columns: 5.5em repeat(7, minmax(110px, 1fr)); overflow-x: auto; }
+  .view-menu { height: auto; grid-template-columns: 1fr; }
+  .menu-panel { overflow: visible; }
   .ingredient-row { grid-template-columns: 1fr auto; }
   .ingredient-row .aisle-select { grid-column: 1; }
 }
+/* In the narrow shopping panel beside the menu, staples sit in one sideways-scrolling row. */
+.shop-panel .card > .chips:not(.suggest-chips) { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.shop-panel .card > .chips:not(.suggest-chips) .chip { flex: none; }
+.menu-panel { position: relative; }
+.menu-panel > .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-bottom: 6px; }

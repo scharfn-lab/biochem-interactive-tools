@@ -8,45 +8,71 @@ import { parseEntry, guessCategory, categoryHistory, formatQty, tidyName } from 
 import {
   SLOTS, SLOT_LABELS, QUICK_TEXT, weekDates, slotKey, slotInfo, setSlot, mealsByUse,
   slotChangeGroceries, detachMeal, unshoppedSlots, addMealToGroceries,
+  ingredientState, addIngredient, removeIngredient,
 } from '../menu.js';
+import * as groceriesView from './groceries.js';
 
 export const title = 'Menu';
 export const files = ['menu', 'meals', 'groceries'];
 
 // Kept across re-renders while the app is open.
-const ui = { tab: 'week', offset: 0 };
+const ui = { tab: 'week', offset: 0, scroll: {} }; // scroll: panel scroll positions, so a tap doesn't jump the page
 const AUTO_KEY = 'hd:menu:addIngredients'; // a per-device preference, not household data
 
-function autoAdd() { return localStorage.getItem(AUTO_KEY) !== 'false'; }
+function autoAdd() { return localStorage.getItem(AUTO_KEY) === 'true'; } // off by default: the chips add items one by one
 function setAutoAdd(on) { localStorage.setItem(AUTO_KEY, String(on)); }
 
-export function render(root, { store, rerender }) {
+// The page is two panels: dinners on the left, the shopping list on the right. The shopping
+// list is the Groceries screen itself, rendered into a panel, so Menu and Groceries can later
+// become one tab by dropping the Groceries nav button (nothing here needs to change).
+export function render(root, ctx) {
+  const { store, rerender } = ctx;
   const tabs = segmented({
-    label: 'Menu or meal library',
+    label: 'Dinners or meal library',
     value: ui.tab,
-    options: [{ value: 'week', label: 'Menu' }, { value: 'library', label: 'Meal library' }],
+    options: [{ value: 'week', label: 'Dinners' }, { value: 'library', label: 'Meal library' }],
     onChange: (v) => { ui.tab = v; rerender(); },
   });
-  root.classList.add('stack');
+  const left = h('section', { class: 'menu-panel', 'aria-label': ui.tab === 'library' ? 'Meal library' : 'Dinners' });
   if (ui.tab === 'library') {
-    root.append(h('div', { class: 'toolbar' }, tabs,
-      h('button', { class: 'btn', type: 'button', onclick: () => editMeal(store) }, icon('plus'), 'New meal')));
-    root.append(library(store));
-    return;
+    left.append(h('div', { class: 'toolbar' }, tabs,
+      h('button', { class: 'btn', type: 'button', onclick: () => editMeal(store) }, icon('plus'), 'New meal')),
+    library(store));
+  } else {
+    left.append(...dinnerWeek(store, tabs, rerender));
   }
-  root.append(weekView(store, tabs, rerender));
+  const right = h('section', { class: 'menu-panel shop-panel', 'aria-label': 'Shopping list' },
+    h('h2', { class: 'section-title' }, h('span', {}, 'Shopping list')));
+  const list = h('div', {});
+  groceriesView.render(list, ctx);
+  right.append(list);
+  root.append(left, right);
+  keepScroll(left, `left-${ui.tab}-${ui.offset}`);
+  keepScroll(right, 'right');
 }
 
-// ── Week grid ───────────────────────────────────────────────────────────────
+// Each panel scrolls on its own and the view is rebuilt after every tap, so put each panel
+// back where it was. The first time this week is shown, start the dinners at today.
+function keepScroll(panel, key) {
+  panel.addEventListener('scroll', () => { ui.scroll[key] = panel.scrollTop; }, { passive: true });
+  setTimeout(() => { // after the view is attached
+    if (!panel.isConnected) return;
+    if (key in ui.scroll) { panel.scrollTop = ui.scroll[key]; return; }
+    const today = panel.querySelector('.dinner-row.is-today');
+    if (today) panel.scrollTop = Math.max(0, today.offsetTop - panel.offsetTop - 80);
+  }, 0);
+}
 
-function weekView(store, tabs, rerender) {
+// ── Dinners down the page ───────────────────────────────────────────────────
+
+function dinnerWeek(store, tabs, rerender) {
   const today = todayISO();
   const dates = weekDates(today, ui.offset);
   const menu = store.items('menu');
   const meals = store.items('meals');
   const groceries = store.items('groceries');
   const range = `${shortDate(dates[0])} – ${shortDate(dates[6])}`;
-  const pending = unshoppedSlots(menu, meals, groceries, dates.filter((d) => d >= today));
+  const pending = unshoppedSlots(menu, meals, groceries, dates.filter((d) => d >= today)).filter((p) => p.slot === 'dinner');
 
   const nav = h('div', { class: 'week-nav', role: 'group', 'aria-label': 'Choose week' },
     h('button', { class: 'btn btn-quiet btn-icon', type: 'button', 'aria-label': 'Previous week', onclick: () => { ui.offset--; rerender(); } }, '‹'),
@@ -54,41 +80,57 @@ function weekView(store, tabs, rerender) {
       ui.offset === 0 ? `This week · ${range}` : h('span', {}, range, h('small', {}, ' · back to this week'))),
     h('button', { class: 'btn btn-quiet btn-icon', type: 'button', 'aria-label': 'Next week', onclick: () => { ui.offset++; rerender(); } }, '›'));
 
-  const shop = pending.length
-    ? h('button', { class: 'btn', type: 'button', onclick: () => addWeek(store, pending) }, icon('cart'),
-      `Add ${pending.length === 1 ? '1 meal’s' : `${pending.length} meals’`} ingredients`)
+  const shopAll = pending.length
+    ? h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => addWeek(store, pending) }, icon('cart'),
+      `Add all for ${pending.length === 1 ? '1 dinner' : `${pending.length} dinners`}`)
     : null;
 
-  const grid = h('div', { class: 'menu-grid', role: 'grid', 'aria-label': `Menu for ${range}` });
-  grid.append(h('div', { class: 'menu-corner', role: 'presentation' }));
-  for (const d of dates) {
-    grid.append(h('div', { class: `menu-day${d === today ? ' is-today' : ''}${d < today ? ' is-past' : ''}`, role: 'columnheader' },
-      h('strong', {}, shortWeekday(d)), h('span', {}, d === today ? 'Today' : String(Number(d.slice(8))))));
-  }
-  for (const s of SLOTS) {
-    grid.append(h('div', { class: 'menu-slot-name', role: 'rowheader' }, SLOT_LABELS[s]));
-    for (const d of dates) grid.append(cell(store, menu, meals, groceries, d, s, today));
-  }
-
-  return h('div', { class: 'stack menu-week' },
-    h('div', { class: 'toolbar' }, tabs, nav, shop),
-    grid);
+  return [
+    h('div', { class: 'toolbar' }, tabs, nav),
+    h('ul', { class: 'dinner-list', 'aria-label': `Dinners for ${range}` },
+      dates.map((d) => dinnerRow(store, menu, meals, groceries, d, today))),
+    shopAll ? h('div', { class: 'btn-row' }, shopAll) : null,
+  ];
 }
 
-function cell(store, menu, meals, groceries, date, slot, today) {
+function dinnerRow(store, menu, meals, groceries, date, today) {
+  const slot = 'dinner';
   const day = menu.find((d) => d.id === date);
   const info = slotInfo(day, slot, meals);
   const key = slotKey(date, slot);
-  const shopped = info?.meal && groceries.some((g) => (g.fromMeals || []).some((f) => f.slot === key));
-  const label = `${SLOT_LABELS[slot]}, ${longDate(date)}: ${info ? info.name : 'nothing planned'}`;
-  return h('button', {
-    class: `menu-cell slot-${slot}${info ? ' is-set' : ''}${info?.meal ? ' is-meal' : ''}${date === today ? ' is-today' : ''}${date < today ? ' is-past' : ''}`,
-    type: 'button', role: 'gridcell', 'aria-label': label,
-    onclick: () => pickForSlot(store, date, slot),
-  },
-  info
-    ? [h('span', { class: 'menu-cell-name' }, info.name), shopped ? h('span', { class: 'menu-cell-tag' }, icon('cart'), 'on list') : null]
-    : h('span', { class: 'menu-cell-add', 'aria-hidden': 'true' }, icon('plus')));
+  const cls = `dinner-row${date === today ? ' is-today' : ''}${date < today ? ' is-past' : ''}`;
+  const dateBox = h('div', { class: 'dinner-date' },
+    h('strong', {}, shortWeekday(date)), h('span', {}, date === today ? 'Today' : String(Number(date.slice(8)))));
+  const pick = () => pickForSlot(store, date, slot);
+
+  if (!info) {
+    return h('li', { class: cls }, dateBox,
+      h('button', { class: 'dinner-meal is-empty', type: 'button', 'aria-label': `Plan dinner for ${longDate(date)}`, onclick: pick },
+        icon('plus'), 'Plan dinner'));
+  }
+  const ings = info.meal?.ingredients || [];
+  const chips = ings.length ? h('div', { class: 'ing-chips', role: 'group', 'aria-label': `Ingredients for ${info.name}` },
+    ings.map((ing) => {
+      const state = ingredientState(groceries, key, ing.name);
+      const amount = formatQty(ing.qty ?? null, ing.unit || '');
+      return h('button', {
+        class: `ing-toggle is-${state}`, type: 'button', 'aria-pressed': String(state !== 'off'),
+        'aria-label': `${ing.name}${state === 'off' ? ': add to shopping list' : state === 'bought' ? ': bought' : ': on the shopping list'}`,
+        onclick: () => toggleIngredient(store, info.meal, key, ing, state),
+      }, state === 'off' ? icon('plus') : icon('check'), ing.name, amount ? h('small', {}, amount) : null);
+    })) : null;
+  return h('li', { class: cls }, dateBox,
+    h('div', { class: 'dinner-body' },
+      h('button', { class: `dinner-meal${info.meal ? '' : ' is-text'}`, type: 'button', 'aria-label': `Dinner ${longDate(date)}: ${info.name}. Change`, onclick: pick }, info.name),
+      chips));
+}
+
+/** One tap on an ingredient chip: put it on the list for this dinner, or take it back off. */
+export function toggleIngredient(store, meal, key, ing, state = ingredientState(store.items('groceries'), key, ing.name)) {
+  const groceries = store.items('groceries');
+  const r = state === 'off' ? { ...addIngredient(groceries, meal, key, ing), dels: [] } : removeIngredient(groceries, key, ing.name);
+  if (r.puts.length) store.putMany('groceries', r.puts.map((item) => ({ item, label: { verb: state === 'off' ? 'added' : 'updated', name: item.item.toLowerCase() } })));
+  if (r.dels.length) store.removeMany('groceries', r.dels.map((id) => ({ id, label: { verb: 'removed', name: ing.name.toLowerCase() } })));
 }
 
 // ── Picking a meal for a slot ───────────────────────────────────────────────
@@ -130,7 +172,7 @@ function pickForSlot(store, date, slot) {
         h('div', { class: 'chips' }, QUICK_TEXT.map((t) => h('button', { class: 'chip', type: 'button', onclick: () => choose({ text: t }) }, t)))),
       box,
       h('label', { class: 'switch' },
-        h('span', {}, h('strong', {}, 'Add ingredients to groceries'), h('br'), h('small', { class: 'muted' }, 'For saved meals. Clearing the meal takes them back off.')),
+        h('span', {}, h('strong', {}, 'Add all ingredients to the list'), h('br'), h('small', { class: 'muted' }, 'Adds every ingredient at once. Otherwise tap them one by one under the dinner.')),
         h('input', { type: 'checkbox', checked: addIngredients, onchange: (e) => { addIngredients = e.target.checked; setAutoAdd(addIngredients); } })),
       h('div', { class: 'sheet-actions' },
         h('button', { class: 'btn btn-quiet', type: 'button', style: 'margin-right:auto', onclick: async () => {
