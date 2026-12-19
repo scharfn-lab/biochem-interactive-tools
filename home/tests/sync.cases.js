@@ -63,7 +63,7 @@ const groceries = () => ({ version: 1, items: [item('g_milk', 'Milk'), item('g_e
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Runs fn with a fresh store wired to a fake GitHub, then restores fetch and clears the cache. */
-async function withStore(initial, fn) {
+export async function withStore(initial, fn) {
   const gh = fakeGitHub(initial);
   const realFetch = globalThis.fetch;
   globalThis.fetch = gh.fetch;

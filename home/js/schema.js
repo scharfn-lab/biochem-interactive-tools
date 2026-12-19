@@ -141,6 +141,18 @@ export function completeChore(chore, today = todayISO()) {
   };
 }
 
+/**
+ * Undoes a completion when the earlier values are gone (e.g. after a reload): makes the chore
+ * due again on the date that completion had covered.
+ */
+export function reopenChore(chore, today = todayISO()) {
+  const covered = chore.completedFor || chore.lastCompleted || today;
+  const r = chore.recurrence || {};
+  const back = r.type === 'interval' ? Math.max(1, r.every | 0) : 1;
+  const prev = addDays(covered, -back);
+  return { ...chore, lastCompleted: prev, completedFor: prev, lastCompletedBy: null };
+}
+
 export function choreStatus(chore, today = todayISO()) {
   const due = nextDue(chore);
   if (due < today) return { due, state: 'overdue', days: daysBetween(due, today) };
@@ -150,6 +162,51 @@ export function choreStatus(chore, today = todayISO()) {
 
 function maxDate(a, b) {
   return a > b ? a : b;
+}
+
+/** "Every Tue & Fri", "Every 3 days", "Monthly on the 15th", "Every day". */
+export function describeRecurrence(r = { type: 'daily' }) {
+  if (r.type === 'weekly') {
+    const order = (r.days || []).slice().sort((a, b) => ((WEEKDAYS.indexOf(a) + 6) % 7) - ((WEEKDAYS.indexOf(b) + 6) % 7));
+    if (order.length === 7) return 'Every day';
+    const names = order.map((d) => titleCase(d));
+    return `Every ${names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0] || 'week'}`;
+  }
+  if (r.type === 'interval') return r.every === 1 ? 'Every day' : `Every ${r.every} days`;
+  if (r.type === 'monthly') return r.day >= 29 ? `Monthly on the ${ordinal(r.day)} (or last day)` : `Monthly on the ${ordinal(r.day)}`;
+  return 'Every day';
+}
+
+export function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
+}
+
+// ── Friendly dates ───────────────────────────────────────────────────────────
+
+const UTC_DAY = (iso) => new Date(`${iso}T12:00:00Z`);
+
+/** "Today", "Tomorrow", "Yesterday", "Fri" (within a week ahead), else "Dec 28" (+ year if different). */
+export function friendlyDate(iso, today = todayISO()) {
+  const diff = daysBetween(today, iso);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === -1) return 'Yesterday';
+  if (diff > 1 && diff < 7) return new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(UTC_DAY(iso));
+  const opts = { month: 'short', day: 'numeric', timeZone: 'UTC' };
+  if (iso.slice(0, 4) !== today.slice(0, 4)) opts.year = 'numeric';
+  return new Intl.DateTimeFormat('en-US', opts).format(UTC_DAY(iso));
+}
+
+/** "Saturday, December 19" */
+export function longDate(iso) {
+  return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(UTC_DAY(iso));
+}
+
+/** Short weekday, e.g. "Sat". */
+export function shortWeekday(iso) {
+  return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(UTC_DAY(iso));
 }
 
 // ── Small text helpers ───────────────────────────────────────────────────────

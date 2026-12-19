@@ -2,7 +2,8 @@
 // The token field is a password field; its value is saved to localStorage only and is never
 // shown again, logged, or put in a URL.
 
-import { h, icon, toast, confirmSheet } from '../ui.js';
+import { h, icon, toast, confirmSheet, sheet, segmented, stepper } from '../ui.js';
+import { guessCategory, categoryHistory, tidyName, sameItem } from '../grocery.js';
 import {
   GitHubClient, getCredentials, saveCredentials, forgetToken, redact, DEFAULT_REPO,
 } from '../github.js';
@@ -16,7 +17,7 @@ const SETUP_GUIDE = 'https://github.com/scharfn-lab/biochem-interactive-tools/bl
 export function render(root, { store, navigate }) {
   root.classList.add('stack');
   root.append(connectionCard(store, navigate));
-  if (store.mode !== 'none') root.append(aboutCard(store));
+  if (store.mode !== 'none') root.append(staplesCard(store), displayCard(store), aboutCard(store));
 }
 
 function connectionCard(store, navigate) {
@@ -152,4 +153,70 @@ function aboutCard(store) {
       ? `Calendar last refreshed ${new Date(cal.generatedAt).toLocaleString()}.`
       : 'Calendar not refreshed yet (the calendar Action fills it in).'),
     h('p', { class: 'muted' }, `Changes waiting to sync: ${store.pendingCount()}`));
+}
+
+// ── Grocery quick-add buttons ───────────────────────────────────────────────
+
+function staplesCard(store) {
+  const settings = store.settings();
+  const staples = settings.staples || [];
+  const categories = settings.categories || ['Other'];
+  const save = (next, label) => store.setSetting('staples', next, label);
+
+  const name = h('input', { class: 'input', placeholder: 'e.g. Oat milk', enterkeyhint: 'done', 'aria-label': 'New quick-add item', 'data-focus-key': 'staple-name' });
+  const emoji = h('input', { class: 'input', placeholder: '🥛', 'aria-label': 'Emoji (optional)', style: 'max-width:90px;text-align:center', maxlength: 8 });
+  const add = () => {
+    const item = tidyName(name.value);
+    if (!item) return;
+    if (staples.some((s) => sameItem(s.item, item))) { toast(`${item} is already a quick-add button`); return; }
+    const history = categoryHistory({ groceries: store.items('groceries'), meals: store.items('meals'), staples });
+    const entry = { item, category: guessCategory(item, history, categories) };
+    if (emoji.value.trim()) entry.emoji = emoji.value.trim();
+    save([...staples, entry], { verb: 'added staple', name: item.toLowerCase() });
+    name.value = '';
+    emoji.value = '';
+  };
+  name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+
+  const rows = h('ul', { class: 'rows' }, staples.map((s, i) => h('li', { class: 'row', style: 'min-height:64px' },
+    h('button', {
+      class: 'row-main', type: 'button', 'aria-label': `Change aisle for ${s.item}`,
+      onclick: () => sheet((close) => [
+        h('h2', {}, `${s.item}: aisle`),
+        segmented({
+          label: 'Aisle', value: s.category, options: categories.map((c) => ({ value: c, label: c })),
+          onChange: (v) => { close(); save(staples.map((x, j) => (j === i ? { ...x, category: v } : x)), { verb: 'changed staple', name: s.item.toLowerCase() }); },
+        }),
+        h('div', { class: 'sheet-actions' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => close() }, 'Close')),
+      ], { label: 'Aisle' }),
+    },
+    h('span', { class: 'row-title' }, s.emoji ? `${s.emoji} ` : '', s.item),
+    h('span', { class: 'row-meta' }, s.category)),
+    h('button', {
+      class: 'btn btn-quiet btn-icon', type: 'button', 'aria-label': `Remove ${s.item}`,
+      onclick: () => {
+        save(staples.filter((_, j) => j !== i), { verb: 'removed staple', name: s.item.toLowerCase() });
+        toast(`Removed ${s.item}`, { undo: () => store.setSetting('staples', staples, { verb: 'restored staple', name: s.item.toLowerCase() }) });
+      },
+    }, icon('trash')))));
+
+  return h('section', { class: 'card stack' },
+    h('h2', {}, 'Grocery quick-add buttons'),
+    h('p', { class: 'muted', style: 'margin:0' }, 'One tap on the Groceries screen adds these. Tap one here to change its aisle.'),
+    staples.length ? rows : h('p', { class: 'empty' }, 'None yet.'),
+    h('div', { class: 'input-row' }, name, emoji, h('button', { class: 'btn', type: 'button', onclick: add }, icon('plus'), 'Add')));
+}
+
+// ── Display ─────────────────────────────────────────────────────────────────
+
+function displayCard(store) {
+  const display = store.settings().display || {};
+  const set = (patch, name) => store.setSetting('display', { ...store.settings().display, ...patch }, { verb: 'changed', name });
+  return h('section', { class: 'card' },
+    h('h2', {}, 'Display'),
+    h('label', { class: 'switch' }, h('span', { style: 'font-weight:600' }, '24-hour clock'),
+      h('input', { type: 'checkbox', checked: Boolean(display.clock24h), onchange: (e) => set({ clock24h: e.target.checked }, '24-hour clock') })),
+    h('div', { class: 'switch' }, h('span', { style: 'font-weight:600' }, 'To-dos shown on Home'),
+      stepper({ value: display.homeTodoCount || 5, min: 1, max: 10, label: 'to-dos on Home', onChange: (v) => set({ homeTodoCount: v }, 'home to-do count') })),
+    h('p', { class: 'muted' }, 'Wake lock and night mode arrive in phase 5, and seasonal themes in phase 6.'));
 }

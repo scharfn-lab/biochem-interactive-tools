@@ -5,12 +5,14 @@
 // last copy is served. Household data is not handled here: store.js keeps it in localStorage,
 // and requests to api.github.com (which carry the token) are never cached or touched.
 
-const CACHE = 'home-dashboard-v1';
+const CACHE = 'home-dashboard-v2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'icon.svg',
   'css/base.css', 'css/themes.css',
   'js/app.js', 'js/store.js', 'js/github.js', 'js/merge.js', 'js/schema.js', 'js/ui.js',
-  'js/views/home.js', 'js/views/settings.js',
+  'js/people.js', 'js/grocery.js',
+  'js/views/home.js', 'js/views/settings.js', 'js/views/todos.js', 'js/views/chores.js',
+  'js/views/groceries.js', 'js/views/notes.js',
 ];
 
 self.addEventListener('install', (event) => {

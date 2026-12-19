@@ -19,8 +19,10 @@ js/app.js             router (#/name → js/views/name.js), re-render on data ch
 js/github.js          Contents API client, token storage, redact()
 js/store.js           cache + offline queue + 3 s batching + polling + conflict retry (class Store, singleton `store`)
 js/merge.js           pure: applyOps(remote, pending) merge-by-id, commitMessage()
-js/schema.js          pure: ids, NY-time dates, day math, chore recurrence (nextDue/completeChore)
-js/ui.js              h(), icon(), toast(+Undo), sheet(), confirmSheet(), stepper()
+js/schema.js          pure: ids, NY-time dates, day math, chore recurrence (nextDue/completeChore/reopenChore), friendlyDate
+js/people.js          people + "both" from settings (names, colors); never hard-code a person
+js/grocery.js         pure: item matching (plurals), parseEntry("2 lb chicken"), aisle guessing, planAdd (merge duplicates)
+js/ui.js              h(), icon(), toast(+Undo), sheet(), confirmSheet(), stepper(), segmented(), suggestInput(), swipeToComplete(), fitList()
 js/views/*.js         one module per screen: export title, files, render(root, { store, navigate, rerender })
 demo/*.json           made-up sample data ("@+2" = today + 2 days), used by "Try with sample data"
 tests/                *.cases.js shared by tests/index.html (browser) and run.test.js (node --test)
@@ -29,10 +31,18 @@ sw.js                 offline: network-first cache of this folder's files; never
 
 ## Data flow
 
-Views read synchronously: `store.items('groceries')`, `store.settings()`. They write with `store.put(file, item, { verb, name })`, `store.remove(file, id, label)`, `store.setSetting(key, value)`. The label feeds the commit message (`groceries: checked milk, eggs (laptop)`). Writes show at once. They commit about 3 s after the last tap, as one commit per file. `app.js` re-renders the current view when any of its `files` change, but waits while an input inside the view has focus.
+Views read synchronously: `store.items('groceries')`, `store.settings()`. They write with `store.put(file, item, { verb, name })`, `store.remove(file, id, label)`, `store.setSetting(key, value)`. The label feeds the commit message (`groceries: checked milk, eggs (laptop)`). Writes show at once. They commit about 3 s after the last tap, as one commit per file. `app.js` re-renders the current view when any of its `files` change. A focused quick-add box keeps its focus and text. Any other focused field delays the re-render until it loses focus.
 
 Data schemas are documented in the data repo's CLAUDE.md and `schemas/`. When a schema changes, update the data repo's schema, `validate.py` and CLAUDE.md, plus `demo/*.json` here.
 
 ## Tests
 
-Open `home/tests/index.html` from a local server (`python -m http.server` in the repo root, then `http://localhost:8000/home/tests/`). It runs every suite, including the sync suite against a fake GitHub. `node --test home/` runs everything except the sync suite. When you add a site file, add it to `SITE_FILES` in `tests/suites.js` and `SHELL` in `sw.js` (and bump `CACHE` there).
+Open `home/tests/index.html` from a local server (`python -m http.server` in the repo root, then `http://localhost:8000/home/tests/`). It runs every suite, including the sync suite against a fake GitHub. `node --test home/` runs everything except the sync and view suites (they need a browser). When you add a site file, add it to `SITE_FILES` in `tests/suites.js` and `SHELL` in `sw.js` (and bump `CACHE` there).
+
+## Screen conventions
+
+- **Home never scrolls.** Every list on it sits in a fixed-height card, and `fitList()` hides what doesn't fit, then shows "+N more".
+- **People** always appear as a colored dot or bar plus the name. Each row sets the `--who` CSS variable to the person's color.
+- **Quick-add boxes** use `suggestInput()`. They carry `data-focus-key`, so focus and typed text survive a re-render.
+- **Destructive actions** (delete, clear checked) happen at once and show a toast with Undo, which puts the same items back with the same ids.
+- The view tests (`tests/views.cases.js`) render screens into a hidden box and tap their buttons against an isolated test store. Add a case when you add a screen.

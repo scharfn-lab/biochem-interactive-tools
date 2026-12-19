@@ -4,12 +4,16 @@ import schema from './schema.cases.js';
 import merge from './merge.cases.js';
 import security from './security.cases.js';
 import sync from './sync.cases.js';
+import grocery from './grocery.cases.js';
+import views from './views.cases.js';
 
 export const SUITES = [
   ['schema', schema],
   ['merge', merge],
+  ['grocery', grocery],
   ['security', security],
   ['sync', sync, { needs: 'localStorage' }],
+  ['views', views, { needs: 'localStorage' }],
 ];
 
 // Files the browser runner fetches for the security scan (Node walks the folder instead).
@@ -18,7 +22,8 @@ export const SITE_FILES = [
   'index.html', 'sw.js', 'manifest.webmanifest', 'CLAUDE.md', 'SETUP.md', 'icon.svg',
   'css/base.css', 'css/themes.css',
   'js/app.js', 'js/store.js', 'js/github.js', 'js/merge.js', 'js/schema.js', 'js/ui.js',
-  'js/views/home.js', 'js/views/settings.js',
+  'js/people.js', 'js/grocery.js',
+  'js/views/home.js', 'js/views/settings.js', 'js/views/todos.js', 'js/views/chores.js', 'js/views/groceries.js', 'js/views/notes.js',
   ...['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings'].map((f) => `demo/${f}.json`),
-  'tests/suites.js', 'tests/schema.cases.js', 'tests/merge.cases.js', 'tests/sync.cases.js',
+  'tests/suites.js', 'tests/schema.cases.js', 'tests/merge.cases.js', 'tests/sync.cases.js', 'tests/grocery.cases.js', 'tests/views.cases.js',
 ];

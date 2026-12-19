@@ -76,16 +76,33 @@ function comingSoon(name) {
   };
 }
 
-// Re-render when data the view shows changes, but never while someone is typing in it:
-// a phone edit arriving mid-sentence would wipe the field. Catch up when focus leaves.
+// Re-render when data the view shows changes. Quick-add boxes carry data-focus-key, so
+// they keep focus and any half-typed text across a re-render (you add a to-do and keep
+// typing the next). Any other field being edited defers the re-render until focus leaves,
+// so a phone edit arriving mid-sentence can't wipe it.
 store.subscribe((changed) => {
   const files = current.module?.files || [];
   if (!changed.some((f) => files.includes(f) || f === 'settings')) return;
-  if (viewRoot.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) {
+  const active = document.activeElement;
+  if (viewRoot.contains(active) && active.matches('input, textarea, select') && !active.dataset.focusKey) {
     current.dirty = true;
     return;
   }
+  const keep = viewRoot.contains(active) && active.dataset.focusKey
+    ? { key: active.dataset.focusKey, value: active.value, at: active.selectionStart }
+    : null;
+  const scroll = viewRoot.scrollTop;
   renderCurrent();
+  viewRoot.scrollTop = scroll;
+  if (keep) {
+    const el = viewRoot.querySelector(`[data-focus-key="${CSS.escape(keep.key)}"]`);
+    if (el) {
+      el.value = keep.value;
+      el.focus({ preventScroll: true });
+      el.setSelectionRange?.(keep.at, keep.at);
+      el.dispatchEvent(new Event('input'));
+    }
+  }
 });
 viewRoot.addEventListener('focusout', () => {
   setTimeout(() => {

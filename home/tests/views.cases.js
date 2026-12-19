@@ -1,0 +1,197 @@
+// The Phase 2 screens, driven like a person would: render into a hidden box, tap buttons,
+// and check what landed in the store. Browser only. Uses the isolated test store from
+// sync.cases.js, so the real token and data on this device are never touched.
+
+import { withStore } from './sync.cases.js';
+import { todayISO, addDays, nextDue } from '../js/schema.js';
+import * as todosView from '../js/views/todos.js';
+import * as choresView from '../js/views/chores.js';
+import * as groceriesView from '../js/views/groceries.js';
+import * as notesView from '../js/views/notes.js';
+import * as homeView from '../js/views/home.js';
+
+const CATS = ['Produce', 'Bakery', 'Meat & Seafood', 'Dairy & Eggs', 'Frozen', 'Pantry', 'Household', 'Other'];
+const SETTINGS = {
+  version: 1,
+  people: [{ id: 'sam', name: 'Sam', color: '#B8336A' }, { id: 'alex', name: 'Alex', color: '#1F6FB2' }],
+  bothColor: '#6A4C9C',
+  categories: CATS,
+  staples: [{ item: 'Milk', category: 'Dairy & Eggs' }],
+  display: { homeTodoCount: 5 },
+};
+const T = '2026-12-01T10:00:00Z';
+
+function mount(view, store) {
+  const root = document.createElement('div');
+  document.getElementById('view-sandbox').append(root);
+  let cleanup;
+  const ctx = {
+    store,
+    navigate: () => {},
+    rerender: () => { cleanup?.(); root.replaceChildren(); cleanup = view.render(root, ctx); },
+  };
+  cleanup = view.render(root, ctx);
+  return { root, rerender: ctx.rerender, unmount: () => { cleanup?.(); root.remove(); } };
+}
+
+const find = (root, selector, text) => [...root.querySelectorAll(selector)].find((el) => el.textContent.includes(text));
+const undoLastToast = () => [...document.querySelectorAll('#toasts .toast')].at(-1).querySelector('button').click();
+const clearToasts = () => document.getElementById('toasts').replaceChildren();
+
+function typeAndAdd(root, text) {
+  const input = root.querySelector('.suggest input');
+  input.value = text;
+  input.dispatchEvent(new Event('input'));
+  find(root, '.suggest button', 'Add').click();
+}
+
+export default [
+  ['To-Do: quick add uses the chosen person', async (a) => {
+    await withStore({ settings: SETTINGS, todos: { version: 1, items: [] } }, async (store) => {
+      const v = mount(todosView, store);
+      find(v.root, '[role="radio"]', 'Alex').click(); // the "For" row comes first
+      typeAndAdd(v.root, 'Call the vet');
+      const t = store.items('todos')[0];
+      a.equal(t.title, 'Call the vet');
+      a.equal(t.assignee, 'alex');
+      a.equal(t.done, false);
+      a.match(t.id, /^t_/);
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['To-Do: completing moves it to Done today, and Undo brings it back', async (a) => {
+    const today = todayISO();
+    await withStore({ settings: SETTINGS, todos: { version: 1, items: [{ id: 't_aaaa1111', title: 'Mail cards', notes: '', assignee: 'sam', due: today, priority: 'high', done: false, doneAt: null, createdAt: T, updatedAt: T }] } }, async (store) => {
+      const v = mount(todosView, store);
+      v.root.querySelector('.check').click();
+      a.equal(store.items('todos')[0].done, true);
+      v.rerender();
+      a.ok(find(v.root, '.section-title', 'Done today (1)'), 'shown under Done today');
+      undoLastToast();
+      a.equal(store.items('todos')[0].done, false);
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['To-Do: done items from before today are hidden', async (a) => {
+    await withStore({ settings: SETTINGS, todos: { version: 1, items: [{ id: 't_old11111', title: 'Old task', notes: '', assignee: 'sam', due: null, priority: 'normal', done: true, doneAt: '2020-01-01T12:00:00Z', createdAt: T, updatedAt: T }] } }, async (store) => {
+      const v = mount(todosView, store);
+      const lists = [...v.root.querySelectorAll('.rows')].map((ul) => ul.textContent).join(' ');
+      a.ok(!lists.includes('Old task'), 'not in any list');
+      a.ok(find(v.root, '.chip-suggest', 'Old task'), 'still offered as a suggestion to re-add');
+      v.unmount();
+    });
+  }],
+  ['Groceries: typed amounts, guessed aisle, and duplicates merge', async (a) => {
+    await withStore({ settings: SETTINGS, groceries: { version: 1, items: [] } }, async (store) => {
+      const v = mount(groceriesView, store);
+      typeAndAdd(v.root, '2 lb chicken');
+      v.rerender();
+      typeAndAdd(v.root, '1 lb chicken');
+      const items = store.items('groceries');
+      a.equal(items.length, 1, 'no duplicate row');
+      a.equal(items[0].item, 'Chicken');
+      a.equal(items[0].qty, 3);
+      a.equal(items[0].unit, 'lb');
+      a.equal(items[0].category, 'Meat & Seafood');
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['Groceries: staple chip, check off, clear checked, undo', async (a) => {
+    await withStore({ settings: SETTINGS, groceries: { version: 1, items: [] } }, async (store) => {
+      const v = mount(groceriesView, store);
+      find(v.root, '.chip', 'Milk').click();
+      v.rerender();
+      a.equal(find(v.root, '.chip', 'Milk').getAttribute('aria-pressed'), 'true', 'chip shows it is on the list');
+      a.equal(store.items('groceries')[0].category, 'Dairy & Eggs');
+      find(v.root, '[role="checkbox"]', 'Milk').click();
+      a.equal(store.items('groceries')[0].checked, true);
+      v.rerender();
+      a.ok(find(v.root, '.section-title', 'In the cart (1)'));
+      find(v.root, 'button', 'Clear checked').click();
+      a.equal(store.items('groceries').length, 0);
+      undoLastToast();
+      a.equal(store.items('groceries').length, 1, 'undo restores cleared items');
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['Chores: Done records today and who; tapping again reopens', async (a) => {
+    const today = todayISO();
+    const chore = { id: 'c_dish1234', title: 'Dishwasher', notes: '', assignee: 'sam', recurrence: { type: 'daily' }, startDate: addDays(today, -10), lastCompleted: addDays(today, -1), completedFor: addDays(today, -1), lastCompletedBy: null, createdAt: T, updatedAt: T };
+    await withStore({ settings: SETTINGS, chores: { version: 1, items: [chore] } }, async (store) => {
+      const v = mount(choresView, store);
+      find(v.root, '.chore-done-btn', 'Done').click();
+      let c = store.items('chores')[0];
+      a.equal(c.lastCompleted, today);
+      a.equal(c.lastCompletedBy, 'sam');
+      a.equal(nextDue(c), addDays(today, 1));
+      v.rerender();
+      a.ok(find(v.root, '.section-title', 'Done today'));
+      v.root.querySelector('.chore-done-btn[aria-pressed="true"]').click();
+      c = store.items('chores')[0];
+      a.equal(nextDue(c), today, 'due again today');
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['Chores: the New chore sheet saves a weekly chore', async (a) => {
+    await withStore({ settings: SETTINGS, chores: { version: 1, items: [] } }, async (store) => {
+      const v = mount(choresView, store);
+      find(v.root, 'button', 'New chore').click();
+      const dlg = document.querySelector('dialog.sheet');
+      a.ok(dlg?.open, 'sheet opened');
+      const title = dlg.querySelector('input');
+      title.value = 'Take out trash';
+      title.dispatchEvent(new Event('input'));
+      find(dlg, '[role="radio"]', 'Alex').click();
+      const tue = find(dlg, '.weekday-picker button', 'Tue');
+      if (tue.getAttribute('aria-pressed') !== 'true') tue.click();
+      find(dlg, 'button', 'Add chore').click();
+      a.ok(!dlg.open, 'sheet closed'); // removed from the page on its close event, just after
+      const c = store.items('chores')[0];
+      a.equal(c.title, 'Take out trash');
+      a.equal(c.assignee, 'alex');
+      a.equal(c.recurrence.type, 'weekly');
+      a.ok(c.recurrence.days.includes('tue'));
+      a.equal(c.startDate, todayISO());
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['Notes: pin toggles, expired notes are hidden', async (a) => {
+    const today = todayISO();
+    await withStore({
+      settings: SETTINGS,
+      notes: { version: 1, items: [
+        { id: 'n_live1234', title: 'Plumber', body: 'Monday 9am', color: 'blue', pinned: false, expires: null, createdAt: T, updatedAt: T },
+        { id: 'n_gone1234', title: 'Old party', body: '', color: 'pink', pinned: true, expires: addDays(today, -1), createdAt: T, updatedAt: T },
+      ] },
+    }, async (store) => {
+      const v = mount(notesView, store);
+      a.ok(!v.root.querySelector('.notes-grid').textContent.includes('Old party'), 'expired note hidden');
+      a.ok(find(v.root, '.notice', 'No passwords'), 'password warning shown');
+      v.root.querySelector('.pin-btn').click();
+      a.equal(store.items('notes').find((n) => n.id === 'n_live1234').pinned, true);
+      v.unmount();
+    });
+  }],
+  ['Home: shows today’s chores and dinner, and completes a chore with one tap', async (a) => {
+    const today = todayISO();
+    await withStore({
+      settings: SETTINGS,
+      chores: { version: 1, items: [{ id: 'c_trash123', title: 'Trash', notes: '', assignee: 'alex', recurrence: { type: 'daily' }, startDate: today, lastCompleted: null, completedFor: null, lastCompletedBy: null, createdAt: T, updatedAt: T }] },
+      meals: { version: 1, items: [{ id: 'ml_tacos123', name: 'Tacos', ingredients: [], createdAt: T, updatedAt: T }] },
+      menu: { version: 1, items: [{ id: today, breakfast: null, lunch: null, dinner: { meal: 'ml_tacos123' }, createdAt: T, updatedAt: T }] },
+    }, async (store) => {
+      const v = mount(homeView, store);
+      a.ok(v.root.textContent.includes('Tacos'), 'tonight’s dinner');
+      find(v.root, '.home-item', 'Trash').click();
+      a.equal(store.items('chores')[0].lastCompleted, today);
+      v.unmount();
+      clearToasts();
+    });
+  }],
+];
