@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "g_m1lk4abc", "item": "Milk", "qty": 1, "unit": "gal", "category": "Dairy & Eggs", "checked": false, "checkedAt": null, "manual": true, "fromMeals": [], "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "g_b4nana2x", "item": "Bananas", "qty": null, "unit": "", "category": "Produce", "checked": false, "checkedAt": null, "manual": true, "fromMeals": [], "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "g_c0ffee7q", "item": "Coffee", "qty": null, "unit": "", "category": "Pantry", "checked": false, "checkedAt": null, "manual": true, "fromMeals": [], "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

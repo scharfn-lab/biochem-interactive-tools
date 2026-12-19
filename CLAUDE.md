@@ -20,6 +20,7 @@ A collection of standalone, single-file interactive educational web tools for ch
 - **enzyme_energy.html** — Reaction coordinate diagram comparing uncatalyzed and enzyme-catalyzed paths through an EP intermediate, with temperature and pH activity plots (offline, no libraries; not yet linked from index.html)
 
 - **protein_purification.html** — Purification simulator: chain ion exchange, size exclusion and affinity steps on a random lysate, pool fractions, and read an SDS-PAGE gel (offline, no libraries; no scoring)
+- **home/**: a separate household dashboard (not linked from index.html). Its own rules are in `home/CLAUDE.md`, and the biochem design rules below don't apply to it
 
 Tests live beside the pages as `*.test.js` and run with `node --test` (no dependencies).
 

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "ml_t4cos8kw", "name": "Tacos", "ingredients": [
+        { "name": "Ground beef", "qty": 1, "unit": "lb", "category": "Meat & Seafood" },
+        { "name": "Taco shells", "qty": 1, "unit": "box", "category": "Pantry" },
+        { "name": "Shredded cheese", "qty": 1, "unit": "bag", "category": "Dairy & Eggs" },
+        { "name": "Lettuce", "qty": 1, "unit": "head", "category": "Produce" },
+        { "name": "Tomatoes", "qty": 2, "unit": "", "category": "Produce" },
+        { "name": "Salsa", "qty": 1, "unit": "jar", "category": "Canned & Jarred" }
+      ], "recipeUrl": "", "tags": ["quick", "mexican"], "notes": "", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "ml_sp4gh3tt", "name": "Spaghetti and meatballs", "ingredients": [
+        { "name": "Spaghetti", "qty": 1, "unit": "lb", "category": "Pantry" },
+        { "name": "Marinara sauce", "qty": 1, "unit": "jar", "category": "Canned & Jarred" },
+        { "name": "Frozen meatballs", "qty": 1, "unit": "bag", "category": "Frozen" },
+        { "name": "Parmesan", "qty": 1, "unit": "", "category": "Dairy & Eggs" }
+      ], "recipeUrl": "", "tags": ["pasta"], "notes": "", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "ml_st1rfry5", "name": "Chicken stir-fry", "ingredients": [
+        { "name": "Chicken breasts", "qty": 1.5, "unit": "lb", "category": "Meat & Seafood" },
+        { "name": "Broccoli", "qty": 1, "unit": "head", "category": "Produce" },
+        { "name": "Bell peppers", "qty": 2, "unit": "", "category": "Produce" },
+        { "name": "Soy sauce", "qty": null, "unit": "", "category": "Canned & Jarred" },
+        { "name": "Rice", "qty": 2, "unit": "cups", "category": "Pantry" }
+      ], "recipeUrl": "", "tags": ["healthy"], "notes": "", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "ml_p4nc4ke2", "name": "Pancakes", "ingredients": [
+        { "name": "Pancake mix", "qty": 1, "unit": "box", "category": "Spices & Baking" },
+        { "name": "Eggs", "qty": 2, "unit": "", "category": "Dairy & Eggs" },
+        { "name": "Milk", "qty": 1, "unit": "cup", "category": "Dairy & Eggs" },
+        { "name": "Maple syrup", "qty": 1, "unit": "bottle", "category": "Pantry" }
+      ], "recipeUrl": "", "tags": ["breakfast", "weekend"], "notes": "", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

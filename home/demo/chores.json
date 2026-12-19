@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "c_t8rash2k", "title": "Take out trash", "notes": "", "assignee": "alex", "recurrence": { "type": "weekly", "days": ["tue"] }, "startDate": "@-18", "lastCompleted": "@-4", "completedFor": "@-4", "lastCompletedBy": "alex", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "c_r3cyc7lb", "title": "Recycling to curb", "notes": "", "assignee": "alex", "recurrence": { "type": "weekly", "days": ["fri"] }, "startDate": "@-18", "lastCompleted": "@-7", "completedFor": "@-7", "lastCompletedBy": "alex", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "c_p1ant5wt", "title": "Water plants", "notes": "", "assignee": "sam", "recurrence": { "type": "interval", "every": 3 }, "startDate": "@-18", "lastCompleted": "@-2", "completedFor": "@-2", "lastCompletedBy": "sam", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "c_d1shw4sh", "title": "Run the dishwasher", "notes": "", "assignee": "both", "recurrence": { "type": "daily" }, "startDate": "@-18", "lastCompleted": "@-1", "completedFor": "@-1", "lastCompletedBy": "sam", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "c_f1lter9a", "title": "Change AC filter", "notes": "20x25x1", "assignee": "alex", "recurrence": { "type": "monthly", "day": 1 }, "startDate": "@-18", "lastCompleted": null, "completedFor": null, "lastCompletedBy": null, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "c_sh33ts6b", "title": "Wash sheets", "notes": "", "assignee": "sam", "recurrence": { "type": "weekly", "days": ["sun"] }, "startDate": "@-18", "lastCompleted": "@-6", "completedFor": "@-6", "lastCompletedBy": "sam", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "t_q7m2kx9a", "title": "Schedule AC tune-up", "notes": "", "assignee": "alex", "due": "@+11", "priority": "normal", "done": false, "doneAt": null, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "t_w4hz8npe", "title": "Mail holiday cards", "notes": "Stamps in the desk drawer", "assignee": "sam", "due": "@+2", "priority": "high", "done": false, "doneAt": null, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "t_c3vr6tyd", "title": "Return library books", "notes": "", "assignee": "both", "due": null, "priority": "low", "done": false, "doneAt": null, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "n_p3stc7rl", "title": "Pest control", "body": "Comes the 2nd Tuesday of each month. Leave the side gate unlocked.", "color": "yellow", "pinned": true, "expires": null, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "n_gu3st5ab", "title": "Guests arriving", "body": "In four days, around 4 pm. Clean sheets on the guest bed.", "color": "pink", "pinned": true, "expires": "@+5", "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

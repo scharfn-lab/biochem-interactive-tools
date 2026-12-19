@@ -1,0 +1,11 @@
+/* themes.css — seasonal palettes and the decoration layer (filled in during build phase 6).
+   Rules every theme follows:
+     • it only overrides the custom properties defined at the top of base.css;
+     • #decor sits behind the content (z-index 0) and has pointer-events: none, so
+       decorations can never cover or block a button;
+     • animation stops under prefers-reduced-motion or body.reduce-motion. */
+
+#decor {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+body.reduce-motion #decor * { animation: none !important; }

@@ -1,0 +1,6 @@
+{
+  "name": "home-dashboard",
+  "private": true,
+  "type": "module",
+  "description": "Lets node --test load this folder's ES modules. There are no dependencies and no build step."
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "cd_b1rthal1", "name": "Sam's birthday", "emoji": "🎂", "yearly": true, "month": 3, "day": 12, "kind": "birthday", "person": "sam", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_b1rthna7", "name": "Alex's birthday", "emoji": "🎂", "yearly": true, "month": 9, "day": 20, "kind": "birthday", "person": "alex", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_n3wyr0d1", "name": "New Year's Day", "emoji": "🎆", "yearly": true, "month": 1, "day": 1, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_v4lnt1n3", "name": "Valentine's Day", "emoji": "💝", "yearly": true, "month": 2, "day": 14, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_stp4trk3", "name": "St. Patrick's Day", "emoji": "☘️", "yearly": true, "month": 3, "day": 17, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_e4st3rsn", "name": "Easter", "emoji": "🐣", "yearly": true, "rule": { "easter": true }, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_m0thrsdy", "name": "Mother's Day", "emoji": "💐", "yearly": true, "rule": { "month": 5, "weekday": "sun", "nth": 2 }, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_m3mor1al", "name": "Memorial Day", "emoji": "🇺🇸", "yearly": true, "rule": { "month": 5, "weekday": "mon", "nth": -1 }, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_f4thrsdy", "name": "Father's Day", "emoji": "👔", "yearly": true, "rule": { "month": 6, "weekday": "sun", "nth": 3 }, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_ju1y4th0", "name": "Fourth of July", "emoji": "🎇", "yearly": true, "month": 7, "day": 4, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_l4b0rday", "name": "Labor Day", "emoji": "🛠️", "yearly": true, "rule": { "month": 9, "weekday": "mon", "nth": 1 }, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_h4ll0wn3", "name": "Halloween", "emoji": "🎃", "yearly": true, "month": 10, "day": 31, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_th4nksg1", "name": "Thanksgiving", "emoji": "🦃", "yearly": true, "rule": { "month": 11, "weekday": "thu", "nth": 4 }, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_chr1stm4", "name": "Christmas", "emoji": "🎄", "yearly": true, "month": 12, "day": 25, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "cd_nye31dec", "name": "New Year's Eve", "emoji": "🥂", "yearly": true, "month": 12, "day": 31, "kind": "holiday", "showOnCalendar": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

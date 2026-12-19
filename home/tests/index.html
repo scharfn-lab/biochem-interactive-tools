@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dashboard tests</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 24px; max-width: 900px; }
+  h1 { font-size: 1.4rem; }
+  #summary { font-weight: 700; padding: 12px 16px; border-radius: 10px; }
+  #summary.pass { background: #DBEAFE; border: 2px solid #1565C0; }
+  #summary.fail { background: #FFEBEE; border: 2px solid #C8102E; }
+  li { margin: 2px 0; }
+  .fail { color: #8E0F1F; }
+  pre { white-space: pre-wrap; background: #F4F4F4; padding: 8px; margin: 4px 0 10px; }
+</style>
+</head>
+<body>
+<h1>Dashboard tests</h1>
+<p id="summary">Running…</p>
+<ul id="results"></ul>
+<script type="module">
+  import { SUITES, SITE_FILES } from './suites.js';
+
+  // A small stand-in for node:assert/strict.
+  const fmt = (v) => JSON.stringify(v);
+  const assert = {
+    ok(v, msg) { if (!v) throw new Error(msg || `expected truthy, got ${fmt(v)}`); },
+    equal(a, b, msg) { if (!Object.is(a, b)) throw new Error(msg || `expected ${fmt(b)}, got ${fmt(a)}`); },
+    deepEqual(a, b, msg) { if (fmt(a) !== fmt(b)) throw new Error(msg || `expected ${fmt(b)}, got ${fmt(a)}`); },
+    match(s, re, msg) { if (!re.test(s)) throw new Error(msg || `${fmt(s)} does not match ${re}`); },
+  };
+
+  const files = await Promise.all(SITE_FILES.map(async (path) => {
+    const res = await fetch(`../${path}`, { cache: 'no-store' });
+    return { path, text: res.ok ? await res.text() : '' };
+  }));
+
+  const list = document.getElementById('results');
+  let pass = 0, fail = 0;
+  for (const [suite, cases] of SUITES) {
+    for (const [name, fn] of cases) {
+      const li = document.createElement('li');
+      try {
+        await fn(assert, files);
+        pass++;
+        li.textContent = `✓ ${suite}: ${name}`;
+      } catch (e) {
+        fail++;
+        li.className = 'fail';
+        li.textContent = `✗ ${suite}: ${name}`;
+        const pre = document.createElement('pre');
+        pre.textContent = e.message;
+        li.append(pre);
+      }
+      list.append(li);
+    }
+  }
+  const summary = document.getElementById('summary');
+  summary.textContent = fail ? `✗ ${fail} failed, ${pass} passed` : `✓ All ${pass} tests passed`;
+  summary.className = fail ? 'fail' : 'pass';
+  document.body.dataset.done = fail ? 'fail' : 'pass';
+</script>
+</body>
+</html>

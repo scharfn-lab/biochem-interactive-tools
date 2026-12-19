@@ -1,0 +1,283 @@
+/* base.css — layout, touch sizing and shared controls.
+   Colors come only from the custom properties below; css/themes.css overrides them per season.
+   Touch rules: every tappable thing is at least 56px (--tap), nothing depends on hover,
+   and touch-action: manipulation removes double-tap zoom. */
+
+:root {
+  /* Palette (default / fallback theme) */
+  --bg: #F6F2EA;
+  --bg-2: #EFE8DB;
+  --surface: #FFFFFF;
+  --surface-2: #F8F5EF;
+  --text: #1F1B16;
+  --text-muted: #5A5249;
+  --border: #D9D0C1;
+  --accent: #2F6F5E;
+  --accent-text: #FFFFFF;
+  --accent-soft: #DCEBE5;
+  --focus: #1A5FB4;
+  --danger: #B3261E;
+  --danger-soft: #FBE9E7;
+  --warn-soft: #FFF1D6;
+  --warn-border: #D9A441;
+  --ok: #2F6F5E;
+  --nav-bg: #FFFFFF;
+  --nav-active: var(--accent);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.06);
+
+  /* People (replaced at runtime from settings.json → people[].color) */
+  --person-1: #B8336A;
+  --person-2: #1F6FB2;
+  --person-both: #6A4C9C;
+
+  /* Type */
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  /* Sizing */
+  --tap: 56px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --gap: clamp(10px, 1.1vw, 18px);
+  --topbar-h: 64px;
+  --nav-h: 84px;
+
+  color-scheme: light;
+}
+
+/* Root size scales with the screen: 18px at 1366 wide, ~20px at 1920. */
+html { font-size: clamp(16px, 0.42vw + 12.3px, 22px); }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.35;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;         /* no double-tap zoom */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  display: grid;
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--nav-h);
+  height: 100dvh;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button, .btn, .bottomnav a, .chip { user-select: none; -webkit-user-select: none; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.icon {
+  width: 1.4em; height: 1.4em;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── Top bar ─────────────────────────────────────────────────────────────── */
+
+.topbar {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gap);
+  padding: 0 clamp(12px, 1.5vw, 24px);
+}
+.topbar-title { margin: 0; font: 650 1.35rem/1 var(--font-display); letter-spacing: -0.01em; }
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 0 16px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text-muted); font-size: 0.85rem;
+}
+.pill[data-state="saved"] { color: var(--ok); }
+.pill[data-state="pending"], .pill[data-state="saving"] { color: var(--text); }
+.pill[data-state="offline"] { background: var(--warn-soft); border-color: var(--warn-border); color: var(--text); }
+.pill[data-state="error"], .pill[data-state="auth"] { background: var(--danger-soft); border-color: var(--danger); color: var(--text); }
+.pill[data-state="saving"] .icon { animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: 0.35; } }
+
+/* ── Main view ───────────────────────────────────────────────────────────── */
+
+#view {
+  position: relative; z-index: 1;
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px clamp(12px, 1.5vw, 24px) var(--gap);
+  outline: none;
+  scroll-padding-bottom: 40vh; /* keeps focused inputs clear of the touch keyboard */
+}
+
+/* ── Bottom navigation ───────────────────────────────────────────────────── */
+
+.bottomnav {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(8, 1fr);
+  background: var(--nav-bg);
+  border-top: 1px solid var(--border);
+  padding: 6px clamp(6px, 1vw, 16px) max(6px, env(safe-area-inset-bottom));
+  gap: 4px;
+}
+.bottomnav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: var(--tap);
+  border-radius: 14px;
+  color: var(--text-muted); text-decoration: none;
+  font-size: 0.82rem; font-weight: 600;
+}
+.bottomnav a .icon { width: 1.7rem; height: 1.7rem; }
+.bottomnav a[aria-current="page"] { color: var(--nav-active); background: var(--accent-soft); }
+.bottomnav a:active { transform: scale(0.97); }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: var(--tap); min-width: var(--tap); padding: 0 22px;
+  border: 1px solid transparent; border-radius: 14px;
+  background: var(--accent); color: var(--accent-text);
+  font-weight: 650; font-size: 1rem; text-decoration: none;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+.btn-quiet { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-icon { padding: 0; width: var(--tap); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(14px, 1.3vw, 22px);
+}
+.card h2 { margin: 0 0 12px; font: 650 1.15rem/1.2 var(--font-display); }
+.card h3 { margin: 18px 0 8px; font-size: 1rem; }
+.muted { color: var(--text-muted); }
+.stack { display: grid; gap: var(--gap); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); }
+
+/* ── Form fields ─────────────────────────────────────────────────────────── */
+
+.field { display: grid; gap: 6px; margin-bottom: 14px; }
+.field > span { font-weight: 600; }
+.field small { color: var(--text-muted); }
+.input, select.input, textarea.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 12px 16px;
+  border: 2px solid var(--border); border-radius: 12px;
+  background: var(--surface);
+  font-size: 1.05rem;
+}
+textarea.input { min-height: 120px; resize: vertical; }
+.input:focus { border-color: var(--focus); outline: none; }
+.input-row { display: flex; gap: 10px; }
+.input-row .input { flex: 1; }
+
+/* Toggle switch: a real checkbox drawn big. */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--tap); }
+.switch input {
+  appearance: none; -webkit-appearance: none; flex: none;
+  width: 72px; height: 40px; border-radius: 999px; margin: 0;
+  background: var(--border); position: relative; transition: background 0.15s;
+}
+.switch input::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.15s;
+}
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(32px); }
+
+/* Stepper: − value + instead of a tiny number box. */
+.stepper { display: inline-flex; align-items: center; border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.stepper button { width: var(--tap); height: var(--tap); border: 0; background: var(--surface-2); display: grid; place-items: center; }
+.stepper output { min-width: 3.2em; text-align: center; font-weight: 650; font-size: 1.1rem; }
+
+/* Chips: quick-add buttons. */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: var(--tap); padding: 0 18px;
+  border: 2px solid var(--border); border-radius: 999px;
+  background: var(--surface); font-weight: 600;
+}
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+/* ── Toasts (with Undo) ──────────────────────────────────────────────────── */
+
+.toasts {
+  position: fixed; z-index: 50; left: 50%; bottom: calc(var(--nav-h) + 16px); transform: translateX(-50%);
+  display: grid; gap: 10px; width: min(560px, calc(100vw - 32px));
+}
+.toast {
+  display: flex; align-items: center; gap: 16px; justify-content: space-between;
+  min-height: var(--tap); padding: 8px 8px 8px 20px;
+  background: #1F1B16; color: #fff; border-radius: 14px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25);
+  font-weight: 550;
+}
+.toast .btn { background: transparent; color: #FFD58A; border-color: rgb(255 255 255 / 0.25); min-height: 48px; }
+
+/* ── Sheets (dialogs) ────────────────────────────────────────────────────── */
+
+dialog.sheet {
+  border: 0; padding: 0; border-radius: 20px;
+  width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.3);
+}
+dialog.sheet::backdrop { background: rgb(20 16 10 / 0.45); }
+.sheet-body { padding: 24px; overflow: auto; max-height: calc(100dvh - 48px); }
+.sheet-body h2 { margin: 0 0 12px; font: 650 1.3rem/1.2 var(--font-display); }
+.sheet-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+/* ── Misc ────────────────────────────────────────────────────────────────── */
+
+.notice {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--warn-soft); border: 1px solid var(--warn-border);
+}
+.notice.error { background: var(--danger-soft); border-color: var(--danger); }
+.empty { padding: 28px; text-align: center; color: var(--text-muted); }
+.placeholder { display: grid; place-items: center; min-height: 50vh; text-align: center; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.92em; }
+
+/* Night mode: a dark layer on top that ignores taps, so the screen stays usable. */
+#night-dim {
+  position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  background: #000; opacity: 0; transition: opacity 2s ease;
+}
+body.night #night-dim { opacity: var(--night-dim, 0.55); }
+
+/* Narrow screens (phones, if anyone opens it there): stack the nav labels smaller. */
+@media (max-width: 700px) {
+  :root { --nav-h: 72px; --topbar-h: 56px; }
+  .bottomnav a span { font-size: 0.62rem; }
+  .bottomnav a .icon { width: 1.4rem; height: 1.4rem; }
+  #fullscreen-toggle span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Form-heavy screens read better at a comfortable width. */
+.view-settings { max-width: 980px; margin-inline: auto; }
