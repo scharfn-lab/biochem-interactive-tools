@@ -5,9 +5,11 @@
 import { h, sheet, segmented } from '../ui.js';
 import { todayISO, shortWeekday, longDate, addDays } from '../schema.js';
 import { eventsOn, timeLabel, agenda, monthWeeks, shiftMonth } from '../calendar.js';
+import { calendarMarkers } from '../countdowns.js';
 
 export const title = 'Calendar';
-export const files = ['calendar', 'settings'];
+export const files = ['calendar', 'settings', 'countdowns'];
+const MARKER_COLOR = '#8A4B12'; // birthdays and holidays from countdowns.json
 
 const AGENDA_DAYS = 21;
 const MONTH_LINES = 3; // event titles shown in a month cell before "+N more"
@@ -44,9 +46,10 @@ export function render(root, { store, rerender }) {
         onclick: () => { ui.month = null; rerender(); },
       }, isThisMonth ? label : h('span', {}, label, h('small', {}, ' · back to today'))),
       h('button', { class: 'btn btn-quiet btn-icon', type: 'button', 'aria-label': 'Next month', onclick: () => { ui.month = shiftMonth(ui.month, 1); rerender(); } }, '›')));
-    root.append(monthView(events, ctx));
+    const weeks = monthWeeks(ui.month.year, ui.month.month);
+    root.append(monthView([...events, ...calendarMarkers(store.items('countdowns'), weeks[0][0], weeks.at(-1)[6])], ctx));
   } else {
-    root.append(agendaView(events, ctx));
+    root.append(agendaView([...events, ...calendarMarkers(store.items('countdowns'), today, addDays(today, AGENDA_DAYS))], ctx));
   }
 }
 
@@ -61,6 +64,7 @@ function statusNotice(cal) {
 
 /** The source's color from settings.calendarColors. */
 function colorOf(settings, e) {
+  if (e.source === 'countdown') return MARKER_COLOR;
   return settings.calendarColors?.[e.source] || 'var(--accent)';
 }
 

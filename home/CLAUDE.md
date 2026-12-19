@@ -24,6 +24,9 @@ js/themes.js          seasonal themes: THEME_RANGES (edit dates here), PALETTES,
 js/people.js          people + "both" from settings (names, colors); never hard-code a person
 js/grocery.js         pure: item matching (plurals), parseEntry("2 lb chicken"), aisle guessing, planAdd (merge duplicates)
 js/calendar.js        pure: events per day (multi-day, midnight endings), time labels, agenda, month grid
+js/countdowns.js      pure: next date of each countdown (fixed day, nth weekday, Easter, one-time), calendar markers
+js/weather.js         Open-Meteo forecast (only the town's lat/long is sent), cached in localStorage hd:weather, refreshed every 30 min
+js/screen.js          night mode (dim between two times, tap to brighten 5 min) and the screen wake lock
 js/menu.js            pure: week dates, menu slots, and the menu → grocery link (addMealToGroceries / removeMealFromGroceries)
 js/ui.js              h(), icon(), toast(+Undo), sheet(), confirmSheet(), stepper(), segmented(), suggestInput(), swipeToComplete(), fitList()
 js/views/*.js         one module per screen: export title, files, render(root, { store, navigate, rerender })

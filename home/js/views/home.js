@@ -4,8 +4,10 @@
 
 import { h, icon, fitList } from '../ui.js';
 import { fillEmblem } from '../themes.js';
-import { todayISO, longDate, choreStatus, TZ, addDays } from '../schema.js';
+import { todayISO, longDate, shortWeekday, choreStatus, TZ, addDays } from '../schema.js';
 import { eventsOn, timeLabel } from '../calendar.js';
+import { upcoming, daysText, milestone, calendarMarkers } from '../countdowns.js';
+import * as weather from '../weather.js';
 import { person } from '../people.js';
 import { markDone } from './chores.js';
 import { complete } from './todos.js';
@@ -37,9 +39,7 @@ export function render(root, { store, navigate }) {
 
   const col1 = h('div', { class: 'home-col' },
     clockCard(clock, dateLine),
-    h('section', { class: 'card home-card', 'aria-label': 'Weather' },
-      h('h2', {}, 'Weather'),
-      h('p', { class: 'soon' }, `Current conditions and a 5-day forecast for ${settings.weather?.name || 'your town'} arrive in build phase 5.`)),
+    weatherCard(settings, cleanups),
     dinnerCard(store, today, navigate));
 
   // ── Column 2: agenda, chores ──
@@ -50,9 +50,7 @@ export function render(root, { store, navigate }) {
   // ── Column 3: to-dos, countdowns, pinned notes ──
   const col3 = h('div', { class: 'home-col' },
     todosCard(store, settings, today, cleanups),
-    h('section', { class: 'card home-card', 'aria-label': 'Countdowns' },
-      h('h2', {}, 'Countdowns'),
-      h('p', { class: 'soon' }, 'Days until birthdays and holidays arrive in build phase 5.')),
+    countdownsCard(store, today, cleanups),
     notesCard(store, today, cleanups));
 
   root.append(col1, col2, col3);
@@ -78,11 +76,11 @@ function dinnerCard(store, today, navigate) {
 // Today's events, then tomorrow's under a small heading; fitList trims what doesn't fit.
 function agendaCard(store, settings, today, cleanups) {
   const cal = store.doc('calendar');
-  const events = cal.events || [];
+  const events = [...(cal.events || []), ...calendarMarkers(store.items('countdowns'), today, addDays(today, 1))];
   const use24 = Boolean(settings.display?.clock24h);
   const tomorrow = addDays(today, 1);
   const row = (e, iso) => h('li', {}, h('div', {
-    class: 'home-item event-item', style: `--who:${settings.calendarColors?.[e.source] || 'var(--accent)'}`,
+    class: 'home-item event-item', style: `--who:${e.source === 'countdown' ? '#8A4B12' : settings.calendarColors?.[e.source] || 'var(--accent)'}`,
   },
   h('span', { class: 'sub event-when' }, timeLabel(e, iso, use24)),
   h('span', { class: 'grow' }, e.title)));
@@ -178,4 +176,67 @@ function clockCard(clock, dateLine) {
   return h('section', { class: 'card clock-card', style: 'display:flex;align-items:center;gap:12px' },
     h('div', { style: 'flex:1;min-width:0' }, clock, dateLine),
     emblem);
+}
+
+// ── Weather ─────────────────────────────────────────────────────────────────
+
+function weatherCard(settings, cleanups) {
+  const place = settings.weather;
+  const body = h('div', { class: 'weather-body' });
+  const card = h('section', { class: 'card home-card', 'aria-label': 'Weather' }, body);
+  const draw = (entry) => {
+    if (!entry?.data) {
+      body.replaceChildren(h('h2', {}, 'Weather'), h('p', { class: 'soon' }, place?.latitude ? `Loading the forecast for ${place.name || 'your town'}…` : 'Set a town for the weather in settings.json.'));
+      return;
+    }
+    const w = entry.data;
+    const now = weather.describe(w.code, w.isDay);
+    const today = w.days[0];
+    const old = weather.isStale(entry)
+      ? h('span', { class: 'weather-age' }, `as of ${new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', weekday: 'short' }).format(entry.fetchedAt)}`)
+      : null;
+    body.replaceChildren(
+      h('div', { class: 'weather-now' },
+        h('span', { class: 'weather-icon', 'aria-hidden': 'true' }, now.emoji),
+        h('span', { class: 'weather-temp' }, `${w.temp}°`),
+        h('span', { class: 'weather-desc' },
+          h('strong', {}, now.label),
+          h('span', {}, `Feels ${w.feels}° · ${today ? `H ${today.high}° L ${today.low}°` : ''}`),
+          today?.rain != null ? h('span', {}, `💧 ${today.rain}% rain · 💨 ${w.wind} mph`) : null,
+          old)),
+      h('ol', { class: 'weather-days', 'aria-label': '5-day forecast' }, w.days.slice(1, 6).map((d) => {
+        const x = weather.describe(d.code, true);
+        return h('li', { 'aria-label': `${shortWeekday(d.date)}: ${x.label}, high ${d.high}, low ${d.low}${d.rain != null ? `, ${d.rain}% rain` : ''}` },
+          h('span', { class: 'wd' }, shortWeekday(d.date)),
+          h('span', { class: 'wi', 'aria-hidden': 'true' }, x.emoji),
+          h('span', { class: 'wh' }, `${d.high}°`),
+          h('span', { class: 'wl' }, `${d.low}°`),
+          d.rain != null && d.rain >= 20 ? h('span', { class: 'wr' }, `${d.rain}%`) : h('span', { class: 'wr' }, ''));
+      })));
+  };
+  draw(weather.cached());
+  const update = () => weather.refresh(place).then(draw);
+  update();
+  const timer = setInterval(update, weather.REFRESH_MS);
+  cleanups.push(() => clearInterval(timer));
+  return card;
+}
+
+// ── Countdowns ──────────────────────────────────────────────────────────────
+
+function countdownsCard(store, today, cleanups) {
+  const next = upcoming(store.items('countdowns'), today);
+  const list = h('ul', { class: 'home-list countdown-list' }, next.map(({ cd, date, days }) => {
+    const extra = milestone(cd, date);
+    return h('li', {}, h('div', { class: `home-item countdown${days === 0 ? ' is-today' : ''}` },
+      h('span', { class: 'cd-emoji', 'aria-hidden': 'true' }, cd.emoji || '📅'),
+      h('span', { class: 'grow' }, cd.name, extra ? h('span', { class: 'sub' }, ` · ${extra}`) : null),
+      h('span', { class: 'cd-days' }, daysText(days))));
+  }));
+  const more = h('div', { class: 'home-more' });
+  if (next.length) cleanups.push(fitList(list, more, (n) => (n ? `+${n} more` : '')));
+  return h('section', { class: 'card home-card grow', 'aria-label': 'Countdowns' },
+    h('h2', {}, 'Countdowns'),
+    next.length ? list : h('p', { class: 'soon' }, 'No countdowns yet. Ask Claude on your phone to add one.'),
+    next.length ? more : null);
 }

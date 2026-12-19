@@ -375,4 +375,33 @@ export default [
       v.unmount();
     });
   }],
+  ['Settings: add a yearly countdown; night mode switch shows its times', async (a) => {
+    await withStore({ settings: { ...SETTINGS, display: { homeTodoCount: 5 } }, countdowns: { version: 1, items: [] } }, async (store) => {
+      const v = mount(settingsView, store);
+      find(v.root, 'button', 'Add countdown').click();
+      const dlg = document.querySelector('dialog.sheet[open]');
+      find(dlg, 'button', 'Add').click();
+      a.ok(dlg.open && dlg.querySelector('[role="alert"]').textContent.includes('name'), 'name required');
+      const [name, date] = dlg.querySelectorAll('input.input');
+      name.value = 'Anniversary'; name.dispatchEvent(new Event('input'));
+      date.value = '2019-06-14'; date.dispatchEvent(new Event('input'));
+      find(dlg, '[role="radio"]', '💍').click();
+      const yearly = [...dlg.querySelectorAll('.switch')].find((s) => s.textContent.includes('Every year')).querySelector('input');
+      yearly.checked = true; yearly.dispatchEvent(new Event('change'));
+      find(dlg, 'button', 'Add').click();
+      const cd = store.items('countdowns')[0];
+      a.deepEqual([cd.name, cd.yearly, cd.month, cd.day, cd.kind, cd.emoji], ['Anniversary', true, 6, 14, 'anniversary', '💍']);
+      v.rerender();
+      a.ok(find(v.root, '.row', 'Anniversary').textContent.includes('every year'));
+
+      const night = [...v.root.querySelectorAll('.switch')].find((s) => s.textContent.includes('Night mode')).querySelector('input');
+      night.checked = true; night.dispatchEvent(new Event('change'));
+      a.equal(store.settings().display.nightMode.enabled, true);
+      a.equal(store.settings().display.nightMode.start, '22:00', 'default start');
+      v.rerender();
+      a.ok(v.root.querySelector('select[aria-label="Night mode starts"]'), 'time pickers appear');
+      v.unmount();
+      clearToasts();
+    });
+  }],
 ];

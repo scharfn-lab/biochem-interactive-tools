@@ -9,6 +9,7 @@
 import { store } from './store.js';
 import { h, toast, keepFocusedFieldVisible } from './ui.js';
 import { startThemes } from './themes.js';
+import { startScreen } from './screen.js';
 
 const VIEWS = ['home', 'todos', 'chores', 'menu', 'calendar', 'notes', 'settings'];
 const ALIASES = { groceries: 'menu' }; // the shopping list now lives on the Menu page
@@ -176,6 +177,7 @@ async function start() {
   const ready = store.init();
   if (store.mode !== 'github') await ready;
   startThemes(store); // the cached settings are already loaded, so the right theme shows at once
+  startScreen(store); // night mode + wake lock
   showView(routeName());
 
   if ('serviceWorker' in navigator) {

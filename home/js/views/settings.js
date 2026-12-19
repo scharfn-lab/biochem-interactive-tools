@@ -11,17 +11,18 @@ import { clearCache, setDemoMode } from '../store.js';
 import {
   THEME_IDS, activeThemeId, themeLabel, rangeText, previewThemes, nextPreview, stopPreview,
 } from '../themes.js';
-import { todayISO } from '../schema.js';
+import { todayISO, friendlyDate } from '../schema.js';
+import { upcoming, daysText } from '../countdowns.js';
 
 export const title = 'Settings';
-export const files = ['settings'];
+export const files = ['settings', 'countdowns'];
 
 const SETUP_GUIDE = 'https://github.com/scharfn-lab/biochem-interactive-tools/blob/master/home/SETUP.md';
 
 export function render(root, { store, navigate }) {
   root.classList.add('stack');
   root.append(connectionCard(store, navigate));
-  if (store.mode !== 'none') root.append(themeCard(store), staplesCard(store), displayCard(store), aboutCard(store));
+  if (store.mode !== 'none') root.append(themeCard(store), displayCard(store), countdownsCard(store), staplesCard(store), aboutCard(store));
 }
 
 function connectionCard(store, navigate) {
@@ -222,7 +223,43 @@ function displayCard(store) {
       h('input', { type: 'checkbox', checked: Boolean(display.clock24h), onchange: (e) => set({ clock24h: e.target.checked }, '24-hour clock') })),
     h('div', { class: 'switch' }, h('span', { style: 'font-weight:600' }, 'To-dos shown on Home'),
       stepper({ value: display.homeTodoCount || 5, min: 1, max: 10, label: 'to-dos on Home', onChange: (v) => set({ homeTodoCount: v }, 'home to-do count') })),
-    h('p', { class: 'muted' }, 'Wake lock and night mode arrive in phase 5.'));
+    h('label', { class: 'switch' },
+      h('span', {}, h('strong', {}, 'Keep the screen on'), h('br'), h('small', { class: 'muted' }, 'Stops the laptop’s screen from going to sleep while the dashboard is open.')),
+      h('input', { type: 'checkbox', checked: display.wakeLock !== false, onchange: (e) => set({ wakeLock: e.target.checked }, 'keep screen on') })),
+    nightModeControls(display, set));
+}
+
+// Night mode: dim the screen between two times. A tap brightens it for 5 minutes.
+function nightModeControls(display, set) {
+  const night = { enabled: false, start: '22:00', end: '06:00', dim: 0.55, ...(display.nightMode || {}) };
+  const save = (patch, name) => set({ nightMode: { ...night, ...patch } }, name);
+  const times = [];
+  for (let m = 0; m < 24 * 60; m += 30) {
+    const hh = String(Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    times.push(`${hh}:${mm}`);
+  }
+  const label = (t) => {
+    const [hr, mn] = t.split(':').map(Number);
+    if (display.clock24h) return t;
+    return `${hr % 12 || 12}:${String(mn).padStart(2, '0')} ${hr < 12 ? 'AM' : 'PM'}`;
+  };
+  const picker = (value, name, key) => h('select', {
+    class: 'input', 'aria-label': name, style: 'width:auto;min-width:9em',
+    onchange: (e) => save({ [key]: e.target.value }, `night mode ${key}`),
+  }, (times.includes(value) ? times : [...times, value].sort()).map((t) => h('option', { value: t, selected: t === value }, label(t))));
+  return h('div', { class: 'stack', style: 'gap:8px' },
+    h('label', { class: 'switch' },
+      h('span', {}, h('strong', {}, 'Night mode'), h('br'), h('small', { class: 'muted' }, 'Dims the screen overnight. Tap anywhere to brighten it for 5 minutes.')),
+      h('input', { type: 'checkbox', checked: Boolean(night.enabled), onchange: (e) => save({ enabled: e.target.checked }, 'night mode') })),
+    night.enabled ? h('div', { class: 'btn-row', style: 'align-items:center' },
+      h('span', {}, 'From'), picker(night.start, 'Night mode starts', 'start'),
+      h('span', {}, 'to'), picker(night.end, 'Night mode ends', 'end')) : null,
+    night.enabled ? h('div', { class: 'switch' }, h('span', { style: 'font-weight:600' }, 'How dark'),
+      stepper({
+        value: Math.round(night.dim * 100), min: 20, max: 85, step: 5, label: 'dimming',
+        format: (v) => `${v}%`, onChange: (v) => save({ dim: v / 100 }, 'night mode dimming'),
+      })) : null);
 }
 
 // ── Seasonal theme ──────────────────────────────────────────────────────────
@@ -273,4 +310,76 @@ function themeCard(store) {
       h('summary', { style: 'min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer' }, 'When each theme runs'),
       h('ul', { style: 'margin:0;padding-left:1.2em;line-height:1.8' },
         THEME_IDS.map((id) => h('li', {}, h('strong', {}, themeLabel(id, settings)), `: ${rangeText(id, year)}`)))));
+}
+
+// ── Countdowns ──────────────────────────────────────────────────────────────
+// Floating holidays ("4th Thursday of November", Easter) are easiest to add from a phone with
+// Claude; this card covers fixed dates, which is most of what gets added.
+
+const COUNTDOWN_EMOJI = ['🎉', '🎂', '💍', '✈️', '🏖️', '🎄', '🎃', '🦃', '🎓', '👶', '🏠', '⚽'];
+
+function countdownsCard(store) {
+  const today = todayISO();
+  const all = store.items('countdowns');
+  const next = upcoming(all, today);
+  const past = all.filter((cd) => !next.some((x) => x.cd.id === cd.id));
+  const row = (cd, sub) => h('li', { class: 'row', style: 'min-height:56px' },
+    h('span', { style: 'font-size:1.4rem', 'aria-hidden': 'true' }, cd.emoji || '📅'),
+    h('span', { style: 'flex:1;display:grid' }, h('strong', {}, cd.name), h('small', { class: 'muted' }, sub)),
+    h('button', {
+      class: 'btn btn-quiet btn-icon', type: 'button', 'aria-label': `Delete ${cd.name}`,
+      onclick: () => {
+        store.remove('countdowns', cd.id, { verb: 'deleted', name: cd.name.toLowerCase() });
+        toast(`Deleted ${cd.name}`, { undo: () => store.put('countdowns', cd, { verb: 'restored', name: cd.name.toLowerCase() }) });
+      },
+    }, icon('trash')));
+  return h('section', { class: 'card stack' },
+    h('div', { class: 'toolbar' }, h('h2', { style: 'margin:0' }, 'Countdowns'),
+      h('button', { class: 'btn', type: 'button', onclick: () => addCountdown(store) }, icon('plus'), 'Add countdown')),
+    next.length ? h('ul', { class: 'rows' }, next.map(({ cd, date, days }) => row(cd, `${friendlyDate(date, today)} · ${daysText(days)}${cd.yearly ? ' · every year' : ''}`))) : h('p', { class: 'muted' }, 'None yet.'),
+    past.length ? h('details', {}, h('summary', { style: 'min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer' }, `Past (${past.length})`),
+      h('ul', { class: 'rows' }, past.map((cd) => row(cd, `Was ${cd.date}`)))) : null);
+}
+
+/** New countdown: a name, a date, an emoji, and whether it repeats every year. Exported for tests. */
+export function addCountdown(store) {
+  const draft = { name: '', date: '', emoji: '🎉', yearly: false, showOnCalendar: true };
+  return sheet((close) => {
+    const error = h('p', { class: 'notice', role: 'alert', hidden: true });
+    return [
+      h('h2', {}, 'Add a countdown'),
+      h('label', { class: 'field' }, h('span', {}, 'Name'),
+        h('input', { class: 'input', placeholder: 'e.g. Beach trip', autocapitalize: 'sentences', enterkeyhint: 'done', oninput: (e) => { draft.name = e.target.value; } })),
+      h('label', { class: 'field' }, h('span', {}, 'Date'),
+        h('input', { class: 'input', type: 'date', min: draft.yearly ? null : todayISO(), oninput: (e) => { draft.date = e.target.value; } })),
+      h('div', { class: 'field' }, h('span', {}, 'Emoji'), segmented({
+        label: 'Emoji', value: draft.emoji, options: COUNTDOWN_EMOJI.map((x) => ({ value: x, label: x })),
+        onChange: (v) => { draft.emoji = v; },
+      })),
+      h('label', { class: 'switch' }, h('span', { style: 'font-weight:600' }, 'Every year (birthday, anniversary)'),
+        h('input', { type: 'checkbox', onchange: (e) => { draft.yearly = e.target.checked; } })),
+      h('label', { class: 'switch' }, h('span', { style: 'font-weight:600' }, 'Show on the calendar'),
+        h('input', { type: 'checkbox', checked: true, onchange: (e) => { draft.showOnCalendar = e.target.checked; } })),
+      error,
+      h('div', { class: 'sheet-actions' },
+        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => close() }, 'Cancel'),
+        h('button', {
+          class: 'btn', type: 'button',
+          onclick: () => {
+            const name = draft.name.trim();
+            const problem = !name ? 'Give it a name.' : !/^\d{4}-\d{2}-\d{2}$/.test(draft.date) ? 'Pick a date.'
+              : !draft.yearly && draft.date < todayISO() ? 'That date has passed. Turn on “Every year” for a yearly date.' : '';
+            if (problem) { error.textContent = problem; error.hidden = false; return; }
+            const [, m, d] = draft.date.split('-').map(Number);
+            const kind = draft.emoji === '🎂' ? 'birthday' : draft.emoji === '💍' ? 'anniversary' : 'event';
+            const item = draft.yearly
+              ? { name, emoji: draft.emoji, yearly: true, month: m, day: d, kind, showOnCalendar: draft.showOnCalendar }
+              : { name, emoji: draft.emoji, yearly: false, date: draft.date, kind, showOnCalendar: draft.showOnCalendar };
+            store.put('countdowns', item, { verb: 'added', name: name.toLowerCase() });
+            toast(`Added ${name}`);
+            close(item);
+          },
+        }, 'Add')),
+    ];
+  }, { label: 'Add a countdown' });
 }
