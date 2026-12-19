@@ -334,14 +334,22 @@ body.night #night-dim { opacity: var(--night-dim, 0.55); }
 .row.swipe-ready { background: var(--accent-soft); }
 .row .flag { color: var(--danger); font-weight: 700; }
 
-/* The big round done button. */
+/* The to-do checkbox: a square with a faint gray check that turns bold black when done. */
 .check {
-  flex: none; width: 60px; height: 60px; border-radius: 50%;
+  flex: none; width: 60px; height: 60px; border-radius: 10px;
   display: grid; place-items: center;
-  border: 3px solid var(--who, var(--accent)); background: var(--surface); color: transparent;
+  border: 3px solid #767676; background: var(--surface); color: #C9C9C9;
+  transition: color 0.15s, border-color 0.15s;
 }
-.check .icon { width: 30px; height: 30px; stroke-width: 3; }
-.check[aria-pressed="true"] { background: var(--who, var(--accent)); color: #fff; }
+.check .icon { width: 36px; height: 36px; stroke-width: 2.5; }
+.check[aria-pressed="true"] { border-color: #000; color: #000; }
+.check[aria-pressed="true"] .icon { stroke-width: 4; }
+
+/* A completed to-do stays visible, grayed out, for the rest of the day. */
+.row.todo-row.is-done { background: #ECECEC; border-left-color: #B5B5B5; box-shadow: none; }
+.row.todo-row.is-done .row-title { color: #5E5E5E; }
+.row.todo-row.is-done .row-meta { color: #6B6B6B; }
+.row.todo-row.is-done .row-meta .dot { background: #9A9A9A; }
 
 /* Square checkbox for groceries: the whole row is the button. */
 .grocery-row { cursor: pointer; border-left-width: 1px; }
@@ -419,6 +427,8 @@ body.night #night-dim { opacity: var(--night-dim, 0.55); }
 .home-item .sub { color: var(--text-muted); font-weight: 500; font-size: 0.9rem; white-space: nowrap; }
 .home-item.is-overdue { background: var(--warn-soft); }
 .home-item .mini-check { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--who, var(--accent)); flex: none; }
+.home-item .mini-check.square { border-radius: 7px; border-color: #767676; display: grid; place-items: center; color: #C9C9C9; }
+.home-item .mini-check.square .icon { width: 24px; height: 24px; stroke-width: 2.5; }
 
 .clock-card { padding-block: clamp(12px, 2vh, 24px); }
 .clock { font: 700 clamp(3.6rem, 7.5vw, 7.5rem)/0.95 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
@@ -435,3 +445,11 @@ body.night #night-dim { opacity: var(--night-dim, 0.55); }
   .home-card.grow { flex: none; }
   .home-list { flex: none; max-height: 360px; }
 }
+
+/* When the touch keyboard is open (env(keyboard-inset-height) > 0), edit windows move to the
+   top and shrink so the field being typed in stays above the keyboard. */
+dialog.sheet {
+  margin-top: max(24px, calc((100dvh - env(keyboard-inset-height, 0px)) * 0.08));
+  max-height: calc(100dvh - 48px - env(keyboard-inset-height, 0px));
+}
+dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-height, 0px)); }

@@ -36,7 +36,10 @@ function mount(view, store) {
 
 const find = (root, selector, text) => [...root.querySelectorAll(selector)].find((el) => el.textContent.includes(text));
 const undoLastToast = () => [...document.querySelectorAll('#toasts .toast')].at(-1).querySelector('button').click();
-const clearToasts = () => document.getElementById('toasts').replaceChildren();
+const clearToasts = () => {
+  document.getElementById('toasts').replaceChildren();
+  for (const d of document.querySelectorAll('dialog.sheet')) d.close(); // keep one test's leftovers out of the next
+};
 
 function typeAndAdd(root, text) {
   const input = root.querySelector('.suggest input');
@@ -70,6 +73,19 @@ export default [
       a.ok(find(v.root, '.section-title', 'Done today (1)'), 'shown under Done today');
       undoLastToast();
       a.equal(store.items('todos')[0].done, false);
+      v.unmount();
+      clearToasts();
+    });
+  }],
+  ['To-Do: swiping a row right completes it, and does not open the edit window', async (a) => {
+    await withStore({ settings: SETTINGS, todos: { version: 1, items: [{ id: 't_swipe123', title: 'Swipe me', notes: '', assignee: 'sam', due: null, priority: 'normal', done: false, doneAt: null, createdAt: T, updatedAt: T }] } }, async (store) => {
+      const v = mount(todosView, store);
+      const main = v.root.querySelector('.todo-row .row-main');
+      const ev = (type, x) => main.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: 100 }));
+      ev('pointerdown', 10); ev('pointermove', 40); ev('pointermove', 400); ev('pointerup', 400);
+      main.click(); // the browser fires a click at the end of the gesture
+      a.equal(store.items('todos')[0].done, true, 'completed by the swipe');
+      a.ok(!document.querySelector('dialog.sheet[open]'), 'no edit window opened');
       v.unmount();
       clearToasts();
     });

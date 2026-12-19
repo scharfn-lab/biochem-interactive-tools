@@ -123,7 +123,7 @@ function todosCard(store, settings, today, cleanups) {
       'aria-label': `Complete “${t.title}” (${who.name})`,
       onclick: () => complete(store, t),
     },
-    h('span', { class: 'mini-check', 'aria-hidden': 'true' }),
+    h('span', { class: 'mini-check square', 'aria-hidden': 'true' }, icon('check')),
     h('span', { class: 'grow' }, t.priority === 'high' ? '❗ ' : '', t.title),
     h('span', { class: 'sub' }, t.due === today ? 'today' : overdue ? 'late' : who.name)));
   }));

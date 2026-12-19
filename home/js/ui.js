@@ -202,7 +202,10 @@ export function swipeToComplete(row, onComplete) {
   row.classList.add('swipeable');
   row.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (e.target.closest('button, a, input')) return;
+    // The row's main area is itself a button (tap to edit), so a swipe may start on it.
+    // Only the other controls in the row (the checkbox, links, inputs) opt out.
+    const control = e.target.closest('button, a, input');
+    if (control && !control.classList.contains('row-main')) return;
     active = true; decided = false; horizontal = false; dx = 0;
     startX = e.clientX; startY = e.clientY; id = e.pointerId;
   });
@@ -212,7 +215,7 @@ export function swipeToComplete(row, onComplete) {
     if (!decided && Math.hypot(mx, my) > 10) {
       decided = true;
       horizontal = Math.abs(mx) > Math.abs(my) * 1.3 && mx > 0;
-      if (horizontal) row.setPointerCapture(id);
+      if (horizontal) { try { row.setPointerCapture(id); } catch { /* pointer already gone */ } }
       else active = false;
     }
     if (!horizontal) return;
@@ -226,8 +229,17 @@ export function swipeToComplete(row, onComplete) {
     const done = horizontal && dx > threshold();
     row.style.transform = '';
     row.classList.remove('swipe-ready');
+    if (horizontal) swallowNextClick = true; // a sideways drag is never also a tap
     if (done) onComplete();
   };
+  let swallowNextClick = false;
+  row.addEventListener('click', (e) => {
+    if (!swallowNextClick) return;
+    swallowNextClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  row.addEventListener('pointerdown', () => { swallowNextClick = false; }, true);
   row.addEventListener('pointerup', end);
   row.addEventListener('pointercancel', end);
 }

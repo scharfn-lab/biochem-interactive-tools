@@ -5,7 +5,7 @@
 // last copy is served. Household data is not handled here: store.js keeps it in localStorage,
 // and requests to api.github.com (which carry the token) are never cached or touched.
 
-const CACHE = 'home-dashboard-v2';
+const CACHE = 'home-dashboard-v3';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'icon.svg',
   'css/base.css', 'css/themes.css',

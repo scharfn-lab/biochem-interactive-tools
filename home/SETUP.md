@@ -30,3 +30,13 @@ The token is stored in this laptop's browser storage only. It is never sent anyw
 ## Editing from your phones
 
 Open the `home-dashboard-data` repo in Claude Code and ask in plain English: "add oat milk to groceries", "put tacos on Thursday's dinner". The repo's `CLAUDE.md` teaches Claude the file formats. The laptop picks up changes within a minute, or right away when you tap the sync pill at the top.
+
+## The on-screen (touch) keyboard
+
+Windows only shows the touch keyboard automatically when no physical keyboard is attached. On a laptop with its keyboard attached, it never pops up by itself. To make it appear whenever you tap a text box:
+
+1. Open **Settings → Time & language → Typing → Touch keyboard**.
+2. Set **Show the touch keyboard** to **Always** (on some versions: *When no keyboard attached* → change to *Always*).
+3. Optional: right-click the taskbar → **Taskbar settings → System tray icons → Touch keyboard → Always**. That adds a keyboard button next to the clock, so you can open it by hand at any time.
+
+After that, tapping any text box on the dashboard opens the keyboard. The dashboard moves the box you're typing in above the keyboard, and edit windows shrink to fit the space above it.

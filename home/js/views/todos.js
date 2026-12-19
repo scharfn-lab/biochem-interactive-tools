@@ -111,7 +111,7 @@ function todoRow(store, settings, t, today) {
   const who = person(settings, t.assignee);
   const overdue = !t.done && t.due && t.due < today;
   const toggle = () => (t.done ? reopen(store, t) : complete(store, t));
-  const li = h('li', { class: `row ${t.done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''}`, style: `--who:${who.color}` },
+  const li = h('li', { class: `row todo-row ${t.done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''}`, style: `--who:${who.color}` },
     h('button', {
       class: 'check', type: 'button', 'aria-pressed': String(t.done),
       'aria-label': t.done ? `Mark “${t.title}” not done` : `Complete “${t.title}”`,
