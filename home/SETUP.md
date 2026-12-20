@@ -2,7 +2,9 @@
 
 The dashboard's code is public, at `https://scharfn-lab.github.io/biochem-interactive-tools/home/`. Your household data lives in a **private** repo that only your token can read.
 
-> This guide grows with each build phase. Coming later: the calendar secrets, the Windows launch shortcut and touch-keyboard tips.
+Steps 1–4 are done once. Step 5 sets up the kitchen laptop itself. The rest is reference.
+
+**Contents:** 1. Private data repo · 2. Token · 3. Connect the laptop · 4. Calendar · 5. Set up the kitchen laptop · Editing from your phones · The touch keyboard · Everyday use · Troubleshooting · Yearly upkeep
 
 ## 1. Create the private data repo (once)
 
@@ -44,6 +46,25 @@ The data repo refreshes `data/calendar.json` from your calendar every 15 minutes
 
 To show several Google calendars (a shared family one, say), the simplest route is to put the events you want on one calendar. Only one Google address is read.
 
+## 5. Set up the kitchen laptop
+
+**Shortcut that opens full screen.** Download `home/windows/install-shortcut.ps1` from the code repo (on GitHub: open the file → **Download raw file**). Then in the Downloads folder, right-click it → **Run with PowerShell**, or run:
+
+```
+powershell -ExecutionPolicy Bypass -File $HOME\Downloads\install-shortcut.ps1
+```
+
+It creates a **Kitchen Dashboard** shortcut on the desktop, plus one in the Startup folder so the dashboard opens by itself when you sign in. Add `-NoStartup` for the desktop one only, or `-Remove` to take both away. The shortcut runs Edge with `--app=<dashboard> --start-fullscreen`: the dashboard gets its own window with no tabs or address bar, filling the screen. It deliberately doesn't use kiosk mode, so you can always get out: the dashboard's **Window** button or **F11** switches to a normal window, and **Alt+F4** closes it.
+
+To make the shortcut by hand instead: right-click the desktop → **New → Shortcut**, and enter
+`"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app=https://scharfn-lab.github.io/biochem-interactive-tools/home/ --start-fullscreen`
+
+**Keep the laptop awake.** The dashboard asks the browser to keep the screen on (Settings → Display → Keep the screen on), but Windows can still sleep the whole laptop. In **Settings → System → Power & battery → Screen, sleep & hibernate timeouts**, set **When plugged in, put my device to sleep after** to **Never**. Leave the screen timeout as it is, because the dashboard keeps the screen on itself. Keep the laptop plugged in.
+
+**Night mode** (optional): Settings → Display → Night mode dims the screen overnight, and a tap brightens it for 5 minutes.
+
+**Updates install themselves.** The dashboard checks for new code each time it loads. To force it, close and reopen the window, or press **Ctrl+F5**.
+
 ## Editing from your phones
 
 Open the `home-dashboard-data` repo in Claude Code and ask in plain English: "add oat milk to groceries", "put tacos on Thursday's dinner". The repo's `CLAUDE.md` teaches Claude the file formats. The laptop picks up changes within a minute, or right away when you tap the sync pill at the top.
@@ -57,3 +78,33 @@ Windows only shows the touch keyboard automatically when no physical keyboard is
 3. Optional: right-click the taskbar → **Taskbar settings → System tray icons → Touch keyboard → Always**. That adds a keyboard button next to the clock, so you can open it by hand at any time.
 
 After that, tapping any text box on the dashboard opens the keyboard. The dashboard moves the box you're typing in above the keyboard, and edit windows shrink to fit the space above it.
+
+Tips:
+- The keyboard's top-left button switches layouts. The **thumb** layout splits it to the sides, which is handy when standing at a counter.
+- Turn on **Show text suggestions** (same Settings page) for word suggestions above the keys.
+- Most screens rarely need typing: staples, quick-add chips and steppers cover common entries. On the shopping list, the 7 quick items add with one tap.
+
+## Everyday use
+
+- **The sync pill** (top bar) shows "Saved", "Saving…", "Offline" or a problem. Tap it to sync now. Changes save about 3 seconds after your last tap, as one commit.
+- **Undo**: deleting, clearing or completing something shows an Undo button for a few seconds.
+- **Offline**: the dashboard keeps working without internet. Changes wait on the laptop and save when the connection returns. The weather shows its last forecast with an "as of" time.
+- **Seasonal themes** change by date. Settings → Seasonal theme can pin one, preview them all, or turn off the animations.
+- **Phone edits** reach the laptop within a minute.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| Sync pill says **"GitHub rejected the token (it may have expired)"** or **"The token cannot access this repo"** | Make a new token (step 2), then Settings → Disconnect… and connect again with it. |
+| A red X on a commit in the data repo | Open it → **Details**. The message names the file and item that's malformed. Ask Claude on your phone to fix it, or fix it in the GitHub editor. |
+| Calendar stopped updating | Data repo → **Actions → Refresh calendar**: open the newest run. If **Fetch feeds** says "HTTP 404", the calendar address changed (e.g. you clicked Reset in Google): update the secret. GitHub also pauses scheduled runs in repos with no activity for 60 days, which a used dashboard never hits. To restart it, click **Enable workflow** there. |
+| The touch keyboard doesn't appear | See "The on-screen keyboard" above (set it to **Always**). |
+| The screen goes dark anyway | Check the power setting in step 5, and that Settings → Display → Keep the screen on is on. Battery saver can block it, so keep the laptop plugged in. |
+| Something looks stuck or old | Close and reopen the dashboard, or press **Ctrl+F5**. |
+| Want to try things without touching real data | Settings → **Try with sample data** (changes stay on that device). |
+
+## Yearly upkeep
+
+- **Renew the token** before it expires (step 2). When it lapses, the sync pill says "GitHub rejected the token", and changes wait on the laptop until you reconnect.
+- Nothing else expires. Theme dates, Memorial Day and floating holidays are worked out each year automatically.
