@@ -245,7 +245,7 @@ function lanesBlock(store, settings, today, events, use24, cleanups, navigate) {
     const more = h('div', { class: 'c-more' });
     if (grouped[l.id].length) cleanups.push(fitList(list, more, (n) => (n ? `+${n} more` : '')));
     return h('div', { class: 'c-col', style: `--c:${l.color}` },
-      h('div', { class: 'c-head' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, l.id === 'both' ? '♥' : l.name[0]), h('span', { class: 'c-name' }, l.name)),
+      h('div', { class: 'c-head' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, l.id === 'both' ? '♥' : initials(l.name)), h('span', { class: 'c-name' }, l.name)),
       grouped[l.id].length ? list : h('p', { class: 'c-empty' }, l.id === 'both' ? 'Nothing together today.' : 'Free day.'),
       more);
   });
@@ -349,4 +349,10 @@ function todoCard(store, settings, today, cleanups, navigate) {
       h('button', { class: 'add-btn', type: 'button', 'aria-label': 'Add a to-do', onclick: add }, icon('plus'))),
     rows.length ? list : h('p', { class: 'v2-empty' }, 'Nothing to do. Nice!'),
     more);
+}
+
+/** "N" for one-word names, "PA" for "Person A". */
+function initials(name) {
+  const words = name.trim().split(/\s+/);
+  return (words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [words[0][0]]).join('').toUpperCase();
 }

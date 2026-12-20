@@ -2,8 +2,8 @@
   "version": 1,
   "updatedAt": "2026-12-19T12:00:00Z",
   "people": [
-    { "id": "sam", "name": "Sam", "color": "#B8336A", "birthday": { "month": 3, "day": 12 }, "theme": "birthdayA" },
-    { "id": "alex", "name": "Alex", "color": "#1F6FB2", "birthday": { "month": 9, "day": 20 }, "theme": "birthdayB" }
+    { "id": "sam", "name": "Person A", "color": "#B8336A", "birthday": { "month": 3, "day": 12 }, "theme": "birthdayA" },
+    { "id": "alex", "name": "Person B", "color": "#1F6FB2", "birthday": { "month": 9, "day": 20 }, "theme": "birthdayB" }
   ],
   "bothColor": "#6A4C9C",
   "weather": { "name": "Tampa, FL", "latitude": 27.9506, "longitude": -82.4572, "timezone": "America/New_York" },
