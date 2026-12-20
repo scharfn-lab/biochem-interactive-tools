@@ -76,11 +76,14 @@ Open `home/tests/index.html` from a local server (`python -m http.server` in the
 
 ## v2 draft (`v2/`)
 
-A second layout at `…/home/v2/`, modeled on the user's "superscreen" template: a left rail of six tabs (Home, Calendar, To Do, Food, Notes, Settings), paper-and-ink colors (Archivo + Instrument Serif from Google Fonts), and one 1920×1080 stage that `v2/js/app.js` zooms to fit via `--ui-scale`. It reads and writes the same data through the same `js/` modules, so changes show on both pages. The main dashboard stays the default until the user decides.
+A second layout at `…/home/v2/`, modeled on the user's "superscreen" template: a left rail of eight tabs (Home, Calendar, To Do, Food, Projects, Subscriptions, Notes, Settings), paper-and-ink colors (Archivo + Instrument Serif from Google Fonts), and one 1920×1080 stage that `v2/js/app.js` zooms to fit via `--ui-scale`. It reads and writes the same data through the same `js/` modules, so changes show on both pages. The main dashboard stays the default until the user decides.
 
 - **Own views:** `v2/js/views/home.js` (clock, weather with the next 8 hours, joke ⇄ daily summary, the next 7 dinners, today's schedule in one lane per person plus Together, shopping, to do), `calendar.js` (a 7-day week with forecasts by default; Agenda and Month are `js/views/calendar.js` driven through its exported `calendarUi`), and `todo.js` (to-dos and chores in one list, chores marked ↻).
 - **Shared views:** Food is `js/views/menu.js`, Notes and Settings are the main ones. `ALIASES` maps their old names (todos, chores, menu, groceries).
 - **Colors:** `body.v2` resets the page colors to paper, while the seasonal theme still sets `--accent*`, the strip (`.v2-strip` reuses `.topbar::after`), the emblem and decorations.
 - **Schedule lanes** (`v2/js/lanes.js`, pure): owner = `settings.laneOverrides[event.id]`, else `settings.calendarOwners[source]`, else Together. Tapping an event moves it and `moveEvent()` prunes overrides for events no longer on the calendar.
-- **Daily summary** (`v2/js/brief.js`) is built on the page from data already loaded. Nothing is sent anywhere. **Jokes** are in `v2/js/jokes.js`, one per day.
+- **Today in brief** (`v2/js/brief.js`) is one person at a time (tap to switch), in three sections: Calendar (their events plus Together ones), Dinner, Weather. It takes turns with the joke and is built on the page from data already loaded. Nothing is sent anywhere. **Jokes** are in `v2/js/jokes.js`, one per day.
+- **Projects** (`projects.json`, logic in `v2/js/projects.js`): status, owner, finish-by week or month (buttons only, `finishOptions()`), and at most 5 steps (`MAX_STEPS`). The user doesn't want typing here: steps and new projects come from a phone via Claude.
+- **Subscriptions** (`subscriptions.json`, logic in `v2/js/subscriptions.js`): passes (whose: person or both) and streaming (whose: person or other), renew/cancel, renewal date (`!Enter Renewal Date!` while missing), and price (`priceEstimate: true` until someone confirms it). Anything renewing within 14 days shows on Home's To Do card.
+- Monthly chores can repeat every N months (`recurrence.every`), used for the AC filter.
 - Tests: `tests/v2.cases.js`. The v2 files are listed in `SITE_FILES` for the security scan. They're not in `sw.js`'s offline shell yet.

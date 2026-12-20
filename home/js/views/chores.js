@@ -107,7 +107,7 @@ export function editChore(store, settings, existing) {
     daily: { type: 'daily' },
     weekly: { type: 'weekly', days: draft.recurrence.days || [WEEKDAYS[weekday(today)]] },
     interval: { type: 'interval', every: draft.recurrence.every || 3 },
-    monthly: { type: 'monthly', day: draft.recurrence.day || Number(today.slice(8)) },
+    monthly: { type: 'monthly', day: draft.recurrence.day || Number(today.slice(8)), every: draft.recurrence.every || 1 },
   };
   let type = draft.recurrence.type;
   const options = h('div', {});
@@ -133,6 +133,7 @@ export function editChore(store, settings, existing) {
     } else if (type === 'monthly') {
       options.replaceChildren(h('div', { class: 'field' }, h('span', {}, 'On day'),
         stepper({ value: rules.monthly.day, min: 1, max: 31, label: 'day of month', format: (v) => ordinal(v), onChange: (v) => { rules.monthly.day = v; } }),
+        stepper({ value: rules.monthly.every, min: 1, max: 12, label: 'months between', format: (v) => (v === 1 ? 'every month' : `every ${v} months`), onChange: (v) => { rules.monthly.every = v; } }),
         h('small', {}, '29–31 use the last day in shorter months.')));
     } else {
       options.replaceChildren();
@@ -176,6 +177,7 @@ export function editChore(store, settings, existing) {
           if (!name) { titleInput.focus(); return; }
           close();
           const recurrence = structuredClone(rules[type]);
+          if (recurrence.type === 'monthly' && !(recurrence.every > 1)) delete recurrence.every; // plain monthly stays { type, day }
           if (type === 'weekly') recurrence.days = WEEKDAYS.filter((d) => recurrence.days.includes(d));
           store.put('chores', { ...draft, title: name, recurrence }, { verb: existing ? 'updated' : 'added', name: name.toLowerCase() });
           if (!existing) toast(`Added “${name}”, ${describeRecurrence(recurrence).toLowerCase()}`);

@@ -1,6 +1,6 @@
 // Date math and chore recurrence (js/schema.js).
 import {
-  dayNum, addDays, weekday, daysInMonth, todayISO, mondayOf, nextDue, completeChore, choreStatus, newId,
+  dayNum, addDays, weekday, daysInMonth, todayISO, mondayOf, nextDue, completeChore, choreStatus, newId, reopenChore, describeRecurrence,
 } from '../js/schema.js';
 
 const chore = (recurrence, extra = {}) => ({ recurrence, startDate: '2026-12-01', lastCompleted: null, completedFor: null, ...extra });
@@ -67,6 +67,16 @@ export default [
     const plants = chore({ type: 'interval', every: 3 }, { lastCompleted: '2026-12-17' });
     a.equal(nextDue(plants), '2026-12-20');
     a.equal(nextDue(completeChore(plants, '2026-12-21')), '2026-12-24');
+  }],
+  ['every other month: skips a month, and undo puts it back', (a) => {
+    const c = chore({ type: 'monthly', day: 1, every: 2 }, { startDate: '2027-01-01' });
+    a.equal(nextDue(c), '2027-01-01', 'first due on the start date');
+    const done = completeChore(c, '2027-01-01');
+    a.equal(nextDue(done), '2027-03-01', 'then two months later');
+    const late = completeChore({ ...done }, '2027-03-09');
+    a.equal(nextDue(late), '2027-05-01');
+    a.equal(nextDue(reopenChore(late, '2027-03-09')), '2027-03-01', 'undo makes it due (overdue) again');
+    a.equal(describeRecurrence({ type: 'monthly', day: 1, every: 2 }), 'Every 2 months on the 1st');
   }],
   ['monthly chore on the 31st falls back to the last day of short months', (a) => {
     const c = chore({ type: 'monthly', day: 31 }, { startDate: '2027-01-01', lastCompleted: '2027-01-31', completedFor: '2027-01-31' });

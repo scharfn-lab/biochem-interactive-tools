@@ -1,7 +1,7 @@
 // app.js (draft v2) — the same data, sync and screens as ../js, in a superscreen-style
 // layout: a left rail of six tabs, and one 1920×1080 stage zoomed to fit the screen.
 //
-// Tabs: Home, Calendar and To Do are this draft's own views (./views); Food, Notes and
+// Tabs: Home, Calendar, To Do, Projects and Subscriptions are this draft's own views (./views); Food, Notes and
 // Settings reuse the main dashboard's views unchanged.
 
 import { store } from '../../js/store.js';
@@ -14,11 +14,13 @@ const VIEWS = {
   calendar: () => import('./views/calendar.js'),
   todo: () => import('./views/todo.js'),
   food: () => import('../../js/views/menu.js'),
+  projects: () => import('./views/projects.js'),
+  subscriptions: () => import('./views/subscriptions.js'),
   notes: () => import('../../js/views/notes.js'),
   settings: () => import('../../js/views/settings.js'),
 };
 // Names the shared views (and old links) use for tabs that moved or merged.
-const ALIASES = { todos: 'todo', chores: 'todo', menu: 'food', groceries: 'food' };
+const ALIASES = { todos: 'todo', chores: 'todo', menu: 'food', groceries: 'food', subs: 'subscriptions' };
 const TITLES = { food: 'Food' };
 const DEFAULT_VIEW = 'home';
 const STAGE = { w: 1920, h: 1080 };

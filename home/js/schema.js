@@ -7,10 +7,10 @@
 
 export const TZ = 'America/New_York';
 
-export const FILES = ['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings'];
+export const FILES = ['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings', 'projects', 'subscriptions'];
 
 const ID_PREFIX = {
-  todos: 't', chores: 'c', groceries: 'g', meals: 'ml', notes: 'n', countdowns: 'cd',
+  todos: 't', chores: 'c', groceries: 'g', meals: 'ml', notes: 'n', countdowns: 'cd', projects: 'pj', subscriptions: 'sb',
 };
 
 /** A short random id such as "g_k3f9x2a". Ids never change once written. */
@@ -86,6 +86,7 @@ export function mondayOf(iso) {
 //   { "type": "weekly",   "days": ["tue", "fri"] }
 //   { "type": "interval", "every": 3 }          every N days after it was last done
 //   { "type": "monthly",  "day": 15 }           day 31 means the month's last day
+//   { "type": "monthly",  "day": 1, "every": 2 } every other month (counted from the last done)
 // together with `startDate` (first due date), `lastCompleted` (the day someone tapped done)
 // and `completedFor` (the due date that tap covered, so doing Tuesday's chore on Monday
 // doesn't make it due again on Tuesday).
@@ -115,6 +116,14 @@ export function nextDue(chore) {
   if (r.type === 'monthly') {
     const want = Math.min(31, Math.max(1, r.day | 0));
     let [y, m] = from.split('-').map(Number);
+    const every = Math.max(1, r.every | 0);
+    if (every > 1 && done) {
+      // Skip ahead to the month `every` months after the one last covered.
+      const [dy, dm] = done.split('-').map(Number);
+      const idx = dy * 12 + (dm - 1) + every;
+      const skip = ymd(Math.floor(idx / 12), (idx % 12) + 1, 1);
+      if (skip > from) [y, m] = skip.split('-').map(Number);
+    }
     for (let i = 0; i < 14; i++) {
       const candidate = ymd(y, m, Math.min(want, daysInMonth(y, m)));
       if (candidate >= from) return candidate;
@@ -148,8 +157,17 @@ export function completeChore(chore, today = todayISO()) {
 export function reopenChore(chore, today = todayISO()) {
   const covered = chore.completedFor || chore.lastCompleted || today;
   const r = chore.recurrence || {};
-  const back = r.type === 'interval' ? Math.max(1, r.every | 0) : 1;
-  const prev = addDays(covered, -back);
+  let prev;
+  if (r.type === 'monthly' && (r.every | 0) > 1) {
+    // Step back whole months, so the skip-ahead lands on the covered date again.
+    const [y, m, d] = covered.split('-').map(Number);
+    const idx = y * 12 + (m - 1) - (r.every | 0);
+    const py = Math.floor(idx / 12); const pm = (idx % 12) + 1;
+    prev = ymd(py, pm, Math.min(d, daysInMonth(py, pm)));
+  } else {
+    const back = r.type === 'interval' ? Math.max(1, r.every | 0) : 1;
+    prev = addDays(covered, -back);
+  }
   return { ...chore, lastCompleted: prev, completedFor: prev, lastCompletedBy: null };
 }
 
@@ -173,7 +191,7 @@ export function describeRecurrence(r = { type: 'daily' }) {
     return `Every ${names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0] || 'week'}`;
   }
   if (r.type === 'interval') return r.every === 1 ? 'Every day' : `Every ${r.every} days`;
-  if (r.type === 'monthly') return r.day >= 29 ? `Monthly on the ${ordinal(r.day)} (or last day)` : `Monthly on the ${ordinal(r.day)}`;
+  if (r.type === 'monthly') return (r.every > 1 ? `Every ${r.every} months on the ${ordinal(r.day)}` : null) || (r.day >= 29 ? `Monthly on the ${ordinal(r.day)} (or last day)` : `Monthly on the ${ordinal(r.day)}`);
   return 'Every day';
 }
 

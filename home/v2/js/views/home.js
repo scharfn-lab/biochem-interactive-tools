@@ -15,15 +15,17 @@ import { markDone } from '../../../js/views/chores.js';
 import { complete, quickAdd } from '../../../js/views/todos.js';
 import { toggle as toggleGrocery, clearChecked, openAddSheet } from '../../../js/views/groceries.js';
 import { laneList, byLane, moveEvent, eventTiming, ownerOf } from '../lanes.js';
-import { briefing, weatherTip } from '../brief.js';
+import { personBrief, weatherTip } from '../brief.js';
+import { reminders } from '../subscriptions.js';
+import { people as peopleOf } from '../../../js/people.js';
 import { jokeFor } from '../jokes.js';
 
 export const title = 'Home';
-export const files = ['todos', 'chores', 'groceries', 'meals', 'menu', 'countdowns', 'calendar', 'settings'];
+export const files = ['todos', 'chores', 'subscriptions', 'groceries', 'meals', 'menu', 'countdowns', 'calendar', 'settings'];
 
 const ROTATE_MS = 40 * 1000;     // joke ⇄ summary
 const PAUSE_MS = 2 * 60 * 1000;  // after a tap, hold still this long
-const ui = { spot: 'joke', open: false, pausedUntil: 0 }; // survives re-renders
+const ui = { spot: 'joke', open: false, pausedUntil: 0, who: 0 }; // survives re-renders
 
 export function render(root, { store, navigate }) {
   const settings = store.settings();
@@ -152,11 +154,18 @@ function spotCard(store, settings, today, events, cleanups) {
       h('span', { class: 'joke-a' }, ui.open ? a : 'Tap for the answer'),
       h('span', { class: 'joke-emoji', 'aria-hidden': 'true' }, '🧪')), swap);
     } else {
-      const b = summary(store, settings, today, events);
-      host.replaceChildren(h('div', { class: 'spot spot-brief' },
-        h('span', { class: 'label' }, 'Today in brief'),
-        h('span', { class: 'brief-title serif' }, b.title),
-        h('span', { class: 'brief-lines' }, b.lines.slice(0, 4).map((l) => h('span', {}, l)))), swap);
+      const ps = peopleOf(settings);
+      const p = ps[ui.who % Math.max(1, ps.length)];
+      const b = summary(store, settings, today, events, p);
+      const other = ps.length > 1 ? ps[(ui.who + 1) % ps.length] : null;
+      host.replaceChildren(h('button', {
+        class: 'spot spot-brief', type: 'button', style: p ? `--who:${p.color}` : '',
+        'aria-label': other ? `${b.title}. Tap for ${other.name}’s day.` : b.title,
+        onclick: other ? tap(() => { ui.who = (ui.who + 1) % ps.length; }) : undefined,
+      },
+      h('span', { class: 'label' }, 'Today in brief', other ? h('span', { class: 'brief-next' }, ` · tap for ${other.name}`) : null),
+      h('span', { class: 'brief-title serif' }, b.title),
+      h('span', { class: 'brief-lines' }, b.sections.map((s) => h('span', {}, h('b', {}, `${s.label}: `), s.text)))), swap);
     }
   };
   draw();
@@ -169,16 +178,16 @@ function spotCard(store, settings, today, events, cleanups) {
   return host;
 }
 
-function summary(store, settings, today, events) {
+function summary(store, settings, today, events, p) {
   const lanes = byLane(events, settings, today);
-  const todos = store.items('todos').filter((t) => !t.done && t.due);
-  const w = weather.cached()?.data?.days?.[0] || null;
-  return briefing({
-    lanes: laneList(settings).map((l) => ({ name: l.name, events: lanes[l.id].filter((e) => e.source !== 'countdown') })),
+  const mine = p ? lanes[p.id] || [] : [];
+  const together = (lanes.both || []).map((e) => (e.source === 'countdown' ? e : { ...e, shared: true }));
+  const forecast = weather.cached()?.data;
+  return personBrief({
+    name: p?.name || 'Your',
+    events: [...mine, ...together],
     dinner: dinnerOn(store, today),
-    dueToday: todos.filter((t) => t.due === today).length,
-    overdue: todos.filter((t) => t.due < today).length,
-    weather: w,
+    weather: forecast?.days?.[0] ? { ...forecast.days[0], code: forecast.days[0].code } : null,
     use24: Boolean(settings.display?.clock24h),
   });
 }
@@ -296,8 +305,16 @@ function todoCard(store, settings, today, cleanups, navigate) {
     .map((c) => ({ c, s: choreStatus(c, today) }))
     .filter(({ c, s }) => c.lastCompleted !== today && s.state !== 'upcoming')
     .map(({ c, s }) => ({ kind: 'chore', c, s, sort: s.due }));
-  const rows = [...chores, ...todos].sort((a, b) => a.sort.localeCompare(b.sort));
+  const subs = reminders(store.items('subscriptions'), today).map((r) => ({ kind: 'sub', r, sort: r.item.renews }));
+  const rows = [...subs, ...chores, ...todos].sort((a, b) => a.sort.localeCompare(b.sort));
   const list = h('ul', { class: 'v2-items' }, rows.map((r) => {
+    if (r.kind === 'sub') {
+      return h('li', {}, h('button', {
+        class: `v2-item${r.r.days < 0 ? ' late' : ''}`, type: 'button', onclick: () => navigate('subscriptions'),
+        'aria-label': `${r.r.text}. Open subscriptions.`,
+      }, h('span', { class: 'v2-item-ic', 'aria-hidden': 'true' }, r.r.item.decision === 'cancel' ? '✂️' : '🎟️'),
+      h('span', { class: 'v2-item-t' }, r.r.text)));
+    }
     if (r.kind === 'chore') {
       const who = person(settings, r.c.assignee);
       return h('li', {}, h('button', {

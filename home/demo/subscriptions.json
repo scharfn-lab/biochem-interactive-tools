@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "sb_park1234", "name": "Theme park pass", "kind": "pass", "who": "both", "decision": "renew", "renews": "@+40", "price": 499, "period": "year", "priceEstimate": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "sb_strm1234", "name": "Movie streaming", "kind": "streaming", "who": "sam", "decision": "renew", "renews": "@+6", "price": 15.49, "period": "month", "priceEstimate": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "sb_strm5678", "name": "Sports streaming", "kind": "streaming", "who": "alex", "decision": "cancel", "renews": "@+10", "price": 11.99, "period": "month", "priceEstimate": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "sb_strm9012", "name": "Music videos", "kind": "streaming", "who": "other", "decision": "renew", "renews": null, "price": 9.99, "period": "month", "priceEstimate": true, "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

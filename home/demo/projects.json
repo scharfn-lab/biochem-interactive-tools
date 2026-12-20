@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "pj_shelf123", "title": "Bookshelf wall", "status": "doing", "owner": "both", "dueKind": "month", "dueBy": "2027-01-31", "steps": [
+      { "id": "s1", "title": "Plan", "done": true }, { "id": "s2", "title": "Purchase supplies", "done": true }, { "id": "s3", "title": "Mount shelves", "done": false }, { "id": "s4", "title": "Style the shelves", "done": false } ], "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "pj_garden12", "title": "Herb garden", "status": "idea", "owner": "sam", "dueKind": null, "dueBy": null, "steps": [
+      { "id": "s1", "title": "Plan", "done": false }, { "id": "s2", "title": "Purchase supplies", "done": false }, { "id": "s3", "title": "Plant", "done": false } ], "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" },
+    { "id": "pj_paint123", "title": "Paint the hallway", "status": "planning", "owner": "alex", "dueKind": "week", "dueBy": "@+7", "steps": [
+      { "id": "s1", "title": "Pick a color", "done": false }, { "id": "s2", "title": "Purchase supplies", "done": false }, { "id": "s3", "title": "Prep & tape", "done": false }, { "id": "s4", "title": "Paint", "done": false } ], "createdAt": "2026-12-19T12:00:00Z", "updatedAt": "2026-12-19T12:00:00Z" }
+  ]
+}

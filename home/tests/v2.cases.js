@@ -1,7 +1,11 @@
 // The v2 draft (home/v2): schedule lanes, the daily summary, jokes, the combined To Do list,
 // and its Home and Calendar screens rendered against an isolated test store.
 import { laneList, ownerOf, byLane, moveEvent, eventTiming } from '../v2/js/lanes.js';
-import { briefing, weatherTip } from '../v2/js/brief.js';
+import { personBrief, weatherTip } from '../v2/js/brief.js';
+import { finishOptions, dueText, progress, sortProjects, toggleStep, weekEnd, monthEnd } from '../v2/js/projects.js';
+import { totals, reminders, priceText, MISSING_DATE } from '../v2/js/subscriptions.js';
+import * as v2Projects from '../v2/js/views/projects.js';
+import * as v2Subs from '../v2/js/views/subscriptions.js';
 import { JOKES, jokeFor } from '../v2/js/jokes.js';
 import { sections } from '../v2/js/views/todo.js';
 import * as v2Home from '../v2/js/views/home.js';
@@ -57,26 +61,56 @@ export default [
     a.equal(eventTiming(overnight, '2026-12-20', '01:00'), 'now', 'started yesterday');
     a.equal(eventTiming({ ...e, allDay: true }, '2026-12-20', '23:00'), 'later');
   }],
-  ['summary: title, per-person lines, dinner, to-dos, weather tip', (a) => {
-    const b = briefing({
-      lanes: [
-        { name: 'Sam', events: [{ title: 'Dentist', allDay: false, start: '2026-12-20T16:00:00-05:00' }] },
-        { name: 'Alex', events: [{ title: 'Standup', allDay: false, start: '2026-12-20T09:00:00-05:00' }, { title: 'Review', allDay: false, start: '2026-12-20T13:30:00-05:00' }] },
-        { name: 'Together', events: [{ title: 'Trash', allDay: true, start: '2026-12-20' }] },
+  ['brief: one person, Calendar / Dinner / Weather', (a) => {
+    const b = personBrief({
+      name: 'Sam',
+      events: [
+        { title: 'Review', allDay: false, start: '2026-12-20T13:30:00-05:00' },
+        { title: 'Trash', allDay: true, start: '2026-12-20', shared: true },
+        { title: 'Dinner out', allDay: false, start: '2026-12-20T18:00:00-05:00', shared: true },
       ],
-      dinner: 'Tacos', dueToday: 2, overdue: 1, weather: { high: 70, low: 60, rain: 70 },
+      dinner: 'Tacos', weather: { code: 61, high: 70, low: 60, rain: 70 },
     });
-    a.equal(b.title, 'A busy afternoon, a slow evening');
-    a.deepEqual(b.lines, [
-      'Sam has Dentist at 4 PM.',
-      'Alex has Standup at 9 AM and Review at 1:30 PM.',
-      'Dinner is Tacos.',
-      '2 to-dos due today and 1 overdue.',
-      'Rain likely (70%). Grab an umbrella.',
+    a.equal(b.title, 'Sam’s day');
+    a.deepEqual(b.sections, [
+      { label: 'Calendar', text: 'Trash (all day) (together), Review at 1:30 PM, Dinner out at 6 PM (together).' },
+      { label: 'Dinner', text: 'Tacos.' },
+      { label: 'Weather', text: 'Light rain, 70° / 60°. Rain likely (70%). Grab an umbrella.' },
     ]);
-    a.equal(briefing({}).title, 'A wide-open day');
+    const empty = personBrief({ name: 'Alex' });
+    a.deepEqual(empty.sections.map((s) => s.text), ['Nothing on the calendar.', 'Not planned yet.', 'No forecast yet.']);
     a.equal(weatherTip({ high: 80, low: 70, rain: 0 }), null, 'an ordinary day needs no tip');
     a.equal(weatherTip({ high: 95, low: 78, rain: 10 }), 'Hot one: up to 95°.');
+  }],
+  ['projects: finish-by buttons, due text, steps and order', (a) => {
+    a.equal(weekEnd('2026-12-20'), '2026-12-20', 'Sunday ends its own week');
+    a.equal(weekEnd('2026-12-21'), '2026-12-27');
+    a.equal(monthEnd('2026-12-20', 2), '2027-02-28');
+    const o = Object.fromEntries(finishOptions('2026-12-21').map((x) => [x.key, x.dueBy]));
+    a.deepEqual([o.w0, o.w1, o.m0, o.m1, o.none], ['2026-12-27', '2027-01-03', '2026-12-31', '2027-01-31', null]);
+    a.equal(dueText({ dueKind: 'month', dueBy: '2027-01-31', status: 'idea' }, '2026-12-21'), 'By end of January 2027');
+    a.equal(dueText({ dueKind: 'week', dueBy: '2026-12-27', status: 'idea' }, '2026-12-21'), 'By Dec 27');
+    a.equal(dueText({ dueKind: 'week', dueBy: '2026-12-13', status: 'doing' }, '2026-12-21'), 'Was due by Dec 13');
+    const p = { id: 'p', title: 'Rack', status: 'idea', steps: [{ id: 'a', title: 'Plan', done: false }, { id: 'b', title: 'Build', done: false }] };
+    const t = toggleStep(p, 'a');
+    a.equal(t.status, 'doing', 'ticking a step starts it');
+    a.deepEqual(progress(t), { done: 1, total: 2 });
+    a.deepEqual(sortProjects([{ title: 'Z', status: 'done' }, { title: 'B', status: 'idea', dueBy: null }, { title: 'A', status: 'idea', dueBy: '2027-01-01' }]).map((x) => x.title), ['A', 'B', 'Z']);
+  }],
+  ['subscriptions: monthly totals, prices and reminders', (a) => {
+    const items = [
+      { name: 'Park', decision: 'renew', price: 600, period: 'year', renews: '2027-01-01' },
+      { name: 'Flix', decision: 'renew', price: 17.99, period: 'month', renews: '2026-12-22' },
+      { name: 'Sport', decision: 'cancel', price: 10, period: 'month', renews: '2026-12-19' },
+      { name: 'Later', decision: 'renew', price: null, period: 'month', renews: null },
+    ];
+    const t = totals(items);
+    a.equal(Math.round(t.renew * 100), 6799, '50 + 17.99');
+    a.equal(t.cancel, 10);
+    a.equal(priceText(items[0]), '$600/yr');
+    a.equal(priceText(items[1]), '$17.99/mo');
+    a.deepEqual(reminders(items, '2026-12-20').map((r) => r.text), ['Cancel Sport: renewal was 1 day ago', 'Flix renews in 2 days', 'Park renews in 12 days']);
+    a.equal(MISSING_DATE, '!Enter Renewal Date!');
   }],
   ['jokes: one per day, stable, every joke has a punchline', (a) => {
     a.ok(JOKES.length >= 30);
@@ -157,6 +191,46 @@ export default [
       a.ok(find(v.root, '.section-title', 'Done today'));
       v.unmount();
       closeSheets();
+    });
+  }],
+  ['v2 Projects: tick a step, set finish-by with a button', async (a) => {
+    await withStore({ settings: SETTINGS, projects: { version: 1, items: [{ id: 'pj_rack1234', title: 'Wine rack', status: 'idea', owner: 'both', dueKind: null, dueBy: null, steps: [{ id: 's1', title: 'Plan', done: false }, { id: 's2', title: 'Build', done: false }], createdAt: T, updatedAt: T }] } }, async (store) => {
+      const v = mount(v2Projects, store);
+      find(v.root, '.v2-item', 'Plan').click();
+      a.equal(store.items('projects')[0].steps[0].done, true);
+      a.equal(store.items('projects')[0].status, 'doing');
+      v.rerender();
+      v.root.querySelector('.pj-head').click();
+      const dlg = document.querySelector('dialog.sheet[open]');
+      find(dlg, '[role="radio"]', 'Next month').click();
+      find(dlg, '[role="radio"]', 'Sam').click();
+      find(dlg, 'button', 'Save').click();
+      const p = store.items('projects')[0];
+      a.equal(p.dueKind, 'month');
+      a.equal(p.owner, 'sam');
+      a.ok(p.dueBy > todayISO());
+      v.unmount();
+      closeSheets();
+    });
+  }],
+  ['v2 Subscriptions: missing date placeholder; whose and renew/cancel are taps; Home reminder', async (a) => {
+    await withStore({ settings: SETTINGS, subscriptions: { version: 1, items: [
+      { id: 'sb_flix1234', name: 'Flix', kind: 'streaming', who: 'other', decision: 'renew', renews: null, price: 17.99, period: 'month', priceEstimate: true, createdAt: T, updatedAt: T },
+      { id: 'sb_park1234', name: 'Park', kind: 'pass', who: 'both', decision: 'renew', renews: addDays(todayISO(), 3), price: 600, period: 'year', priceEstimate: true, createdAt: T, updatedAt: T },
+    ] } }, async (store) => {
+      const v = mount(v2Subs, store);
+      const row = (name) => find(v.root, '.sb-row', name);
+      a.ok(row('Flix').textContent.includes('!Enter Renewal Date!'));
+      a.ok(find(row('Flix'), '[role="radio"]', 'Other'), 'streaming offers Other');
+      a.ok(find(row('Park'), '[role="radio"]', 'Both'), 'passes offer Both');
+      find(row('Flix'), '[role="radio"]', 'Cancel').click();
+      a.equal(store.items('subscriptions').find((i) => i.name === 'Flix').decision, 'cancel');
+      find(row('Flix'), '[role="radio"]', 'Alex').click();
+      a.equal(store.items('subscriptions').find((i) => i.name === 'Flix').who, 'alex');
+      v.unmount();
+      const home = mount(v2Home, store);
+      a.ok(find(home.root, '.v2-item', 'Park renews in 3 days'), 'renewal reminder on Home');
+      home.unmount();
     });
   }],
 ];
