@@ -73,3 +73,14 @@ Open `home/tests/index.html` from a local server (`python -m http.server` in the
 
 - `calendar.json` is written only by the data repo's Action (`scripts/fetch_calendar.py`, every 15 minutes) and the dashboard never writes it. Times arrive already in New York time with an offset, so `js/calendar.js` reads dates and clock times straight from the text and never converts time zones.
 - A failed feed keeps its last events and sets `sources[].ok: false`. The Calendar screen shows a notice when that happens.
+
+## v2 draft (`v2/`)
+
+A second layout at `…/home/v2/`, modeled on the user's "superscreen" template: a left rail of six tabs (Home, Calendar, To Do, Food, Notes, Settings), paper-and-ink colors (Archivo + Instrument Serif from Google Fonts), and one 1920×1080 stage that `v2/js/app.js` zooms to fit via `--ui-scale`. It reads and writes the same data through the same `js/` modules, so changes show on both pages. The main dashboard stays the default until the user decides.
+
+- **Own views:** `v2/js/views/home.js` (clock, weather with the next 8 hours, joke ⇄ daily summary, the next 7 dinners, today's schedule in one lane per person plus Together, shopping, to do), `calendar.js` (a 7-day week with forecasts by default; Agenda and Month are `js/views/calendar.js` driven through its exported `calendarUi`), and `todo.js` (to-dos and chores in one list, chores marked ↻).
+- **Shared views:** Food is `js/views/menu.js`, Notes and Settings are the main ones. `ALIASES` maps their old names (todos, chores, menu, groceries).
+- **Colors:** `body.v2` resets the page colors to paper, while the seasonal theme still sets `--accent*`, the strip (`.v2-strip` reuses `.topbar::after`), the emblem and decorations.
+- **Schedule lanes** (`v2/js/lanes.js`, pure): owner = `settings.laneOverrides[event.id]`, else `settings.calendarOwners[source]`, else Together. Tapping an event moves it and `moveEvent()` prunes overrides for events no longer on the calendar.
+- **Daily summary** (`v2/js/brief.js`) is built on the page from data already loaded. Nothing is sent anywhere. **Jokes** are in `v2/js/jokes.js`, one per day.
+- Tests: `tests/v2.cases.js`. The v2 files are listed in `SITE_FILES` for the security scan. They're not in `sw.js`'s offline shell yet.

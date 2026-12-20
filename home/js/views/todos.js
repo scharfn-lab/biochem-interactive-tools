@@ -51,7 +51,7 @@ function byUrgency(a, b) {
 
 // ── Quick add ───────────────────────────────────────────────────────────────
 
-function quickAdd(store, settings, all, today) {
+export function quickAdd(store, settings, all, today) {
   const openTitles = new Set(all.filter((t) => !t.done).map((t) => t.title.toLowerCase()));
   // Suggestions: titles you've used before (most recent first) that aren't open right now.
   const history = [...new Map(all.slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((t) => [t.title.toLowerCase(), t.title])).values()]
@@ -139,7 +139,7 @@ function reopen(store, t) {
 
 // ── Edit sheet ──────────────────────────────────────────────────────────────
 
-function editTodo(store, settings, t) {
+export function editTodo(store, settings, t) {
   const today = todayISO();
   const draft = { ...t };
   const date = h('input', { class: 'input', type: 'date', value: draft.due || '', 'aria-label': 'Pick a due date', style: 'max-width: 240px', onchange: (e) => { draft.due = e.target.value || null; } });

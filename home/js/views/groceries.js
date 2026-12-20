@@ -22,7 +22,7 @@ export function render(root, { store }) {
   const checked = items.filter((g) => g.checked).sort((a, b) => (b.checkedAt || '').localeCompare(a.checkedAt || ''));
 
   root.classList.add('stack');
-  root.append(addCard(store, settings, items, meals, categories));
+  root.append(addCard(store, settings, items));
 
   if (!items.length) {
     root.append(h('p', { class: 'empty card' }, 'The list is empty. Add something above, or tap a staple.'));
@@ -44,21 +44,41 @@ export function render(root, { store }) {
 
 // ── Adding ──────────────────────────────────────────────────────────────────
 
-function addCard(store, settings, items, meals, categories) {
+function addCard(store, settings, items) {
+  const staples = settings.staples || [];
+  const onList = (name) => store.items('groceries').some((g) => !g.checked && sameItem(g.item, name));
+  // Typing happens in a window opened by the Add button, so the list itself shows only
+  // the button and the first QUICK_COUNT staples as one-tap chips.
+  const openAdd = () => openAddSheet(store);
+
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Quick add staples' },
+    h('button', { class: 'btn add-grocery', type: 'button', onclick: openAdd }, icon('plus'), 'Add'),
+    staples.slice(0, QUICK_COUNT).map((s) => {
+      const there = onList(s.item);
+      return h('button', {
+        class: 'chip', type: 'button', 'aria-pressed': String(there),
+        onclick: () => (there ? toast(`${s.item} is already on the list`) : addItem(store, items, { item: s.item, qty: null, unit: '', category: s.category })),
+      }, s.emoji ? h('span', { 'aria-hidden': 'true' }, s.emoji) : null, s.item, there ? icon('check') : null);
+    }));
+  return h('section', { class: 'card', 'aria-label': 'Add groceries' }, chips);
+}
+
+/** Opens the "Add to the shopping list" window (Home and the Food tab share it). */
+export function openAddSheet(store) {
+  const settings = store.settings();
+  const categories = settings.categories || ['Other'];
+  const items = store.items('groceries');
+  const meals = store.items('meals');
   const staples = settings.staples || [];
   const history = categoryHistory({ groceries: items, meals, staples });
   const onList = (name) => store.items('groceries').some((g) => !g.checked && sameItem(g.item, name));
-
   // Suggestions: everything ever bought or planned, minus what's already on the list.
   const names = new Map();
   for (const g of items) names.set(g.item.toLowerCase(), g.item);
   for (const s of staples) names.set(s.item.toLowerCase(), s.item);
   for (const m of meals) for (const ing of m.ingredients || []) names.set(ing.name.toLowerCase(), tidyName(ing.name));
   const suggestions = () => [...names.values()].filter((n) => !onList(n)).sort();
-
-  // Typing happens in a window opened by the Add button, so the list itself shows only
-  // the button and the first QUICK_COUNT staples as one-tap chips.
-  const openAdd = () => sheet((close) => [
+  return sheet((close) => [
     h('h2', {}, 'Add to the shopping list'),
     suggestInput({
       placeholder: 'Type an item, e.g. “2 lb chicken”',
@@ -72,18 +92,6 @@ function addCard(store, settings, items, meals, categories) {
     }),
     h('div', { class: 'sheet-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => close() }, 'Done')),
   ], { label: 'Add groceries' });
-
-  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Quick add staples' },
-    h('button', { class: 'btn add-grocery', type: 'button', onclick: openAdd }, icon('plus'), 'Add'),
-    staples.slice(0, QUICK_COUNT).map((s) => {
-      const there = onList(s.item);
-      return h('button', {
-        class: 'chip', type: 'button', 'aria-pressed': String(there),
-        onclick: () => (there ? toast(`${s.item} is already on the list`) : addItem(store, items, { item: s.item, qty: null, unit: '', category: s.category })),
-      }, s.emoji ? h('span', { 'aria-hidden': 'true' }, s.emoji) : null, s.item, there ? icon('check') : null);
-    }));
-
-  return h('section', { class: 'card', 'aria-label': 'Add groceries' }, chips);
 }
 
 function addItem(store, items, entry) {
@@ -121,12 +129,12 @@ function groceryRow(store, g, mealName, categories) {
     h('button', { class: 'btn btn-quiet btn-icon', type: 'button', 'aria-label': `Edit ${g.item}`, onclick: () => editItem(store, g, categories) }, icon('edit')));
 }
 
-function toggle(store, g) {
+export function toggle(store, g) {
   const checked = !g.checked;
   store.put('groceries', { ...g, checked, checkedAt: checked ? nowISO() : null }, { verb: checked ? 'checked' : 'unchecked', name: g.item.toLowerCase() });
 }
 
-function clearChecked(store, checked) {
+export function clearChecked(store, checked) {
   store.removeMany('groceries', checked.map((g) => ({ id: g.id, label: { verb: 'cleared', name: g.item.toLowerCase() } })));
   toast(`Cleared ${checked.length} checked ${checked.length === 1 ? 'item' : 'items'}`, {
     undo: () => store.putMany('groceries', checked.map((g) => ({ item: g, label: { verb: 'restored', name: g.item.toLowerCase() } }))),

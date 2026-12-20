@@ -70,6 +70,9 @@ export default [
     a.equal(w.temp, 72);
     a.equal(w.feels, 73);
     a.deepEqual(w.days[1], { date: '2026-12-20', code: 61, high: 70, low: 59, rain: 70 });
+    a.deepEqual(w.hours, [], 'no hourly block is fine');
+    const hw = simplify({ current: {}, daily: {}, hourly: { time: ['2026-12-19T14:00'], temperature_2m: [70.6], weather_code: [3], precipitation_probability: [40], is_day: [1] } });
+    a.deepEqual(hw.hours[0], { time: '2026-12-19T14:00', temp: 71, code: 3, rain: 40, isDay: true });
     a.equal(describe(61).label, 'Light rain');
     a.equal(describe(0, false).emoji, '🌙');
     a.equal(describe(1234).label, '—', 'unknown codes don’t break');

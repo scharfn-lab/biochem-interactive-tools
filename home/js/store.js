@@ -308,7 +308,8 @@ export class Store {
       const f = this.files[name];
       if (f.remote) continue; // already loaded; keep the visitor's changes
       try {
-        const res = await fetch(`./demo/${name}.json`);
+        // Relative to this module, so pages in subfolders (the v2 draft) find it too.
+        const res = await fetch(new URL(`../demo/${name}.json`, import.meta.url));
         f.remote = resolveRelativeDates(await res.json(), todayISO());
       } catch {
         f.remote = emptyDoc(name);

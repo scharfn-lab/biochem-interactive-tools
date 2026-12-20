@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F2EEE6">
+  <title>Home (draft)</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="css/v2.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="v2">
+  <!-- Draft layout: a left rail of tabs, and one 1920×1080 stage scaled to fit the screen. -->
+  <div id="decor" aria-hidden="true"></div>
+  <div class="stage">
+    <nav class="rail" aria-label="Sections">
+      <a href="#/home" data-view="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+      <a href="#/calendar" data-view="calendar"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Calendar</span></a>
+      <a href="#/todo" data-view="todo"><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg><span>To Do</span></a>
+      <a href="#/food" data-view="food"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span>Food</span></a>
+      <a href="#/notes" data-view="notes"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><span>Notes</span></a>
+      <a href="#/settings" data-view="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
+      <span class="rail-fill"></span>
+      <button id="sync-pill" class="rail-btn rail-sync" type="button" data-state="idle" aria-live="polite">
+        <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span id="sync-text">Starting…</span>
+      </button>
+      <button id="fullscreen-toggle" class="rail-btn" type="button" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg><span>Full screen</span>
+      </button>
+    </nav>
+    <div class="v2-main">
+      <div class="topbar v2-strip" aria-hidden="true"></div>
+      <p id="banner" class="banner" hidden></p>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="night-dim" aria-hidden="true"></div>
+  <!-- Icon set: 24×24 line icons drawn for this page. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10"/></symbol>
+      <symbol id="i-todo" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12.5 3 3 5-6.5"/></symbol>
+      <symbol id="i-chores" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M18 3.5V7.5h-4M19.5 12a7.5 7.5 0 0 1-13 5.1M6 20.5v-4h4"/></symbol>
+      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4h2.6l2.3 11h11l2.1-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17.5" cy="19.5" r="1.5"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M8 3v5M17 21V3c-2.2 1.3-3.5 4-3.5 8h3.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M4.5 4.5h15v10l-5 5h-10zM14.5 19.5v-5h5"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.6 4.5 4.5 0 0 0 7 18.5z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5zM12 12v8.5"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5.5H4.5V6H10"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+      <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M18 3.5V7.5h-4M19.5 12a7.5 7.5 0 0 1-13 5.1M6 20.5v-4h4"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+      <!-- Seasonal decoration shapes (used by js/themes.js in #decor). -->
+      <symbol id="d-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2 9.8 4.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l.8 3M3.3 7l3-.8M20.7 17l-.8-3M20.7 17l-3 .8M3.3 17l3 .8M3.3 17l.8-3M20.7 7l-3-.8M20.7 7l-.8 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="d-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.7 0 5.9 3.8 4.4 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+      <symbol id="d-shamrock" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="7" r="4.6"/><circle cx="6.8" cy="13" r="4.6"/><circle cx="17.2" cy="13" r="4.6"/></g><path d="M12 13q1 6 4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="d-balloon" viewBox="0 0 24 32"><ellipse cx="12" cy="10.5" rx="9" ry="10.5" fill="currentColor"/><path d="M10.5 21h3l-1.5 2z" fill="currentColor"/><path d="M12 23q-2 4 1 9" fill="none" stroke="currentColor" stroke-width=".8"/><ellipse cx="8.5" cy="7" rx="2" ry="3.4" fill="#fff" opacity=".4"/></symbol>
+      <symbol id="d-bat" viewBox="0 0 24 12"><path fill="currentColor" d="M12 4.2c-.6-1.4-1.2-1.9-1.2-1.9l-.4 1.3C8.6 2.2 5.6 1 1 2.6c2.2.4 3.4 2 3.4 3.8 1.2-.9 2.9-.9 3.9.3.8-1 1.9-1.3 2.4-1.1.3.8.8 1.4 1.3 1.4s1-.6 1.3-1.4c.5-.2 1.6.1 2.4 1.1 1-1.2 2.7-1.2 3.9-.3 0-1.8 1.2-3.4 3.4-3.8-4.6-1.6-7.6-.4-9.4 1l-.4-1.3s-.6.5-1.2 1.9z"/></symbol>
+      <symbol id="d-leaf" viewBox="0 0 24 24"><path fill="currentColor" d="M4 20C4 10 10 4 21 3c-1 11-7 17-17 17z"/><path d="M4 20 15 9" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/></symbol>
+      <symbol id="d-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></symbol>
+      <symbol id="d-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1c.7 6 3 8.6 11 11-8 2.4-10.3 5-11 11-.7-6-3-8.6-11-11C9 9.6 11.3 7 12 1z"/></symbol>
+      <symbol id="d-confetti" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="currentColor"/></symbol>
+      <symbol id="d-bubble" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.5"/><circle cx="8.5" cy="8.5" r="2.2" fill="#fff" opacity=".8"/></symbol>
+      <symbol id="d-citrus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="#FFF6D6"/><path d="M12 4.5v15M4.5 12h15M6.7 6.7l10.6 10.6M17.3 6.7 6.7 17.3" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="d-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="d-moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><circle cx="8" cy="9" r="2" fill="#000" opacity=".08"/><circle cx="15" cy="15" r="3" fill="#000" opacity=".08"/></symbol>
+      <symbol id="d-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width=".5"><path d="M0 0l24 24M0 0l24 9M0 0l9 24M0 0v24M0 0h24"/><path d="M5 0q1 2.5 0 4.6Q2.3 5.3 0 5M10 0q2 5 0 9.4Q5 11 0 10M16 0q3 8 .5 14.5Q8 17 0 16M22 0q4 12 1 22.5Q11 24 0 22"/></g></symbol>
+    </defs>
+  </svg>
+</body>
+</html>

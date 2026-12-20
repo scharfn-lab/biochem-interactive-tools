@@ -55,7 +55,7 @@ function statusText({ state, due, days }, today) {
   return `Next: ${friendlyDate(due, today)}`;
 }
 
-function choreRow(store, settings, { c, s, doneToday }, today) {
+export function choreRow(store, settings, { c, s, doneToday }, today) {
   const who = person(settings, c.assignee);
   const by = c.lastCompletedBy ? person(settings, c.lastCompletedBy).name : null;
   return h('li', { class: `row ${s.state === 'overdue' && !doneToday ? 'is-overdue' : ''} ${doneToday ? 'is-done' : ''}`, style: `--who:${who.color}` },
@@ -96,7 +96,7 @@ export function markDone(store, settings, c, today = todayISO()) {
 
 // ── Add / edit sheet ────────────────────────────────────────────────────────
 
-function editChore(store, settings, existing) {
+export function editChore(store, settings, existing) {
   const today = todayISO();
   const draft = existing ? structuredClone(existing) : {
     title: '', notes: '', assignee: 'both', recurrence: { type: 'weekly', days: [WEEKDAYS[weekday(today)]] },

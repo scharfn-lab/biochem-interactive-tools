@@ -15,6 +15,7 @@ const AGENDA_DAYS = 21;
 const MONTH_LINES = 3; // event titles shown in a month cell before "+N more"
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const ui = { mode: 'agenda', month: null }; // kept while the app is open
+export { ui as calendarUi }; // the v2 draft drives Agenda/Month from its own switch
 
 export function render(root, { store, rerender }) {
   const cal = store.doc('calendar');

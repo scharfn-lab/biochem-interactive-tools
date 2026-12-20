@@ -14,7 +14,8 @@ export function forecastUrl({ latitude, longitude }) {
     latitude: String(latitude), longitude: String(longitude),
     current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-    temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', timezone: TZ, forecast_days: '6',
+    hourly: 'temperature_2m,weather_code,precipitation_probability,is_day', forecast_hours: '24',
+    temperature_unit: 'fahrenheit', wind_speed_unit: 'mph', timezone: TZ, forecast_days: '8',
   });
   return `https://api.open-meteo.com/v1/forecast?${q}`;
 }
@@ -49,6 +50,14 @@ export function simplify(raw) {
     low: Math.round(d.temperature_2m_min[i]),
     rain: d.precipitation_probability_max?.[i] ?? null,
   }));
+  const hr = raw.hourly || {};
+  const hours = (hr.time || []).map((time, i) => ({
+    time, // "2026-12-20T14:00", already household time
+    temp: Math.round(hr.temperature_2m[i]),
+    code: hr.weather_code[i],
+    rain: hr.precipitation_probability?.[i] ?? null,
+    isDay: hr.is_day?.[i] !== 0,
+  }));
   return {
     temp: Math.round(cur.temperature_2m),
     feels: Math.round(cur.apparent_temperature),
@@ -56,6 +65,7 @@ export function simplify(raw) {
     code: cur.weather_code,
     isDay: cur.is_day !== 0,
     days,
+    hours,
   };
 }
 

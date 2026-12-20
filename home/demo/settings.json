@@ -28,5 +28,7 @@
     "Produce", "Bakery", "Meat & Seafood", "Deli", "Dairy & Eggs", "Frozen", "Pantry",
     "Canned & Jarred", "Spices & Baking", "Snacks", "Beverages", "Household", "Personal Care", "Pets", "Other"
   ],
-  "calendarColors": { "google": "#2E7D5B", "outlook": "#0F5FA8" }
+  "calendarColors": { "google": "#2E7D5B", "outlook": "#0F5FA8" },
+  "calendarOwners": { "google": "both", "outlook": "alex" },
+  "laneOverrides": {}
 }
