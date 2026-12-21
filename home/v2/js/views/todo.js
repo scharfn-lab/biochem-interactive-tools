@@ -1,4 +1,4 @@
-// views/todo.js (draft v2) — to-dos and chores in one list. Chores carry a ↻ and their
+// views/todo.js (draft v2) — to-dos and chores in three columns: Today, This week, This month & beyond. Chores carry a ↻ and their
 // schedule ("Every Tue"); checking one off brings it back on its next date. Tapping the
 // title opens the main dashboard's editor for that to-do or chore.
 
@@ -10,7 +10,7 @@ import { markDone, editChore } from '../../../js/views/chores.js';
 
 export const title = 'To Do';
 export const files = ['todos', 'chores'];
-const ui = { filter: 'all' };
+const ui = { filter: 'all', scroll: {} };
 
 /** Pure: sorts to-dos and chores into the page's sections. Exported for tests. */
 export function sections(todos, chores, today, filter = 'all') {
@@ -50,18 +50,29 @@ export function render(root, { store, rerender }) {
         onChange: (v) => { ui.filter = v; rerender(); },
       }))));
 
-  const section = (label, rows, note) => {
-    if (!rows.length) return;
-    root.append(h('h2', { class: 'section-title' }, label, note ? h('span', {}, note) : h('span', {}, String(rows.length))));
-    root.append(h('ul', { class: 'rows' }, rows.map((r) => row(store, settings, r, today))));
+  // Three columns: due today (or overdue), due within the next week, and further out.
+  // To-dos with no date and today's finished items sit at the bottom of the Today column.
+  const list = (rows) => h('ul', { class: 'rows' }, rows.map((r) => row(store, settings, r, today)));
+  const sub = (label, rows, note) => (rows.length
+    ? [h('h3', { class: 'v2-todo-sub' }, label, h('span', {}, note || String(rows.length))), list(rows)] : []);
+  const column = (key, label, count, body, emptyText) => {
+    const scroller = h('div', { class: 'v2-todo-scroll' }, body.length ? body : h('p', { class: 'c-empty' }, emptyText));
+    keepScroll(scroller, key);
+    return h('section', { class: 'v2-todo-col', 'aria-label': label },
+      h('h2', { class: 'section-title' }, label, h('span', {}, String(count))), scroller);
   };
-  const empty = !s.today.length && !s.soon.length && !s.anytime.length && !s.later.length;
-  if (empty) root.append(h('p', { class: 'empty card' }, 'Nothing to do. Nice!'));
-  section('Today', s.today);
-  section('This week', s.soon);
-  section('Anytime', s.anytime);
-  section('Later', s.later);
-  section('Done today', s.done, 'clears at midnight');
+  root.append(h('div', { class: 'v2-todo-cols' },
+    column('day', 'Today', s.today.length + s.anytime.length,
+      [...(s.today.length ? [list(s.today)] : []), ...sub('Anytime', s.anytime), ...sub('Done today', s.done, 'clears at midnight')],
+      'Nothing due today. Nice!'),
+    column('week', 'This week', s.soon.length, s.soon.length ? [list(s.soon)] : [], 'Nothing in the next 7 days.'),
+    column('month', 'This month & beyond', s.later.length, s.later.length ? [list(s.later)] : [], 'Nothing further out.')));
+}
+
+// The view is rebuilt after every tap, so put each column back where it was scrolled.
+function keepScroll(el, key) {
+  el.addEventListener('scroll', () => { ui.scroll[key] = el.scrollTop; }, { passive: true });
+  setTimeout(() => { if (el.isConnected && ui.scroll[key]) el.scrollTop = ui.scroll[key]; }, 0);
 }
 
 function row(store, settings, r, today) {

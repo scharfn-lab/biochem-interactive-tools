@@ -126,10 +126,12 @@ export default [
       { id: 't3', title: 'Far off', assignee: 'both', due: '2027-02-01', done: false },
     ];
     const chores = [{ id: 'c1', title: 'Dishes', assignee: 'both', recurrence: { type: 'daily' }, startDate: '2026-12-01', lastCompleted: '2026-12-19', completedFor: '2026-12-19' }];
+    todos.push({ id: 't4', title: 'Tomorrow', assignee: 'sam', due: '2026-12-21', done: false }, { id: 't5', title: 'In a week', assignee: 'sam', due: '2026-12-27', done: false });
     const s = sections(todos, chores, today);
     a.deepEqual(s.today.map((r) => r.item.id).sort(), ['c1', 't1']);
     a.deepEqual(s.anytime.map((r) => r.item.id), ['t2']);
-    a.deepEqual(s.later.map((r) => r.item.id), ['t3']);
+    a.deepEqual(s.soon.map((r) => r.item.id), ['t4', 't5'], 'tomorrow through 7 days out is This week');
+    a.deepEqual(s.later.map((r) => r.item.id), ['t3'], 'more than a week out');
     const samOnly = sections(todos, chores, today, 'sam');
     a.deepEqual(samOnly.today.map((r) => r.item.id).sort(), ['c1', 't1'], 'shared items show for each person');
     a.equal(samOnly.anytime.length, 0);
@@ -194,10 +196,12 @@ export default [
       const v = mount(v2Todo, store);
       a.ok(find(v.root, '.row', 'Dishes').textContent.includes('Every day'));
       a.ok(find(v.root, '.row', 'Dishes').textContent.includes('due today'));
+      a.deepEqual([...v.root.querySelectorAll('.v2-todo-col > .section-title')].map((t) => t.firstChild.textContent), ['Today', 'This week', 'This month & beyond']);
+      a.ok(find(v.root, '.v2-todo-col', 'Today').textContent.includes('Dishes'), 'due today goes in the Today column');
       find(v.root, '.row', 'Dishes').querySelector('.check').click();
       a.equal(store.items('chores')[0].lastCompleted, today);
       v.rerender();
-      a.ok(find(v.root, '.section-title', 'Done today'));
+      a.ok(find(find(v.root, '.v2-todo-col', 'Today'), '.v2-todo-sub', 'Done today'), 'done today sits at the bottom of the Today column');
       v.unmount();
       closeSheets();
     });
