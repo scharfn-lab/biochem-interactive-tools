@@ -17,7 +17,7 @@ function walk(dir) {
   });
 }
 
-const files = walk(HOME).map((p) => ({ path: relative(HOME, p).replaceAll('\', '/'), text: readFileSync(p, 'utf8') }));
+const files = walk(HOME).map((p) => ({ path: relative(HOME, p).replaceAll('\\', '/'), text: readFileSync(p, 'utf8') }));
 
 for (const [suite, cases, opts] of SUITES) {
   // The sync suite needs a browser's localStorage; run it from tests/index.html.

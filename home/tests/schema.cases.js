@@ -1,11 +1,20 @@
 // Date math and chore recurrence (js/schema.js).
 import {
-  dayNum, addDays, weekday, daysInMonth, todayISO, mondayOf, nextDue, completeChore, choreStatus, newId, reopenChore, describeRecurrence,
+  dayNum, addDays, weekday, daysInMonth, todayISO, mondayOf, nextDue, completeChore, choreStatus, newId, reopenChore, describeRecurrence, dueDay,
 } from '../js/schema.js';
 
 const chore = (recurrence, extra = {}) => ({ recurrence, startDate: '2026-12-01', lastCompleted: null, completedFor: null, ...extra });
 
 export default [
+  ['dueDay reads mid-sentence: "due tomorrow", "due Tuesday", "due Jan 1"', (a) => {
+    const today = '2026-12-21'; // a Monday
+    a.equal(dueDay(today, today), 'today');
+    a.equal(dueDay('2026-12-22', today), 'tomorrow');
+    a.equal(dueDay('2026-12-20', today), 'yesterday');
+    a.equal(dueDay('2026-12-24', today), 'Thursday');
+    a.equal(dueDay('2026-12-31', today), 'Dec 31');
+    a.equal(dueDay('2027-01-01', today), 'Jan 1, 2027');
+  }],
   ['addDays crosses month, year and DST changes', (a) => {
     a.equal(addDays('2026-12-31', 1), '2027-01-01');
     a.equal(addDays('2028-02-28', 1), '2028-02-29');

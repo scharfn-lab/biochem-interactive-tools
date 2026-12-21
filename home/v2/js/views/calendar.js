@@ -1,6 +1,6 @@
 // views/calendar.js (draft v2) — opens on a superscreen-style week: seven columns from today,
 // each with that day's forecast, and events colored by whose they are. Agenda and Month are
-// the main dashboard's views, shown under this page's own switch.
+// the main dashboard's views, shown under this page's own switch (Month · Week · Agenda).
 
 import { h, segmented, fitList } from '../../../js/ui.js';
 import { todayISO, shortWeekday, addDays } from '../../../js/schema.js';
@@ -20,13 +20,18 @@ export function render(root, ctx) {
   const { store, rerender } = ctx;
   const switcher = segmented({
     label: 'Calendar view', value: ui.mode,
-    options: [{ value: 'week', label: 'Week' }, { value: 'agenda', label: 'Agenda' }, { value: 'month', label: 'Month' }],
+    options: [{ value: 'month', label: 'Month' }, { value: 'week', label: 'Week' }, { value: 'agenda', label: 'Agenda' }],
     onChange: (v) => { ui.mode = v; rerender(); },
   });
   if (ui.mode !== 'week') {
+    // The main dashboard draws Agenda and Month. Its toolbar takes this page's bar styling
+    // and switch, so the buttons stay in the same spot in every mode.
     classic.calendarUi.mode = ui.mode;
+    root.classList.add('v2-cal', 'v2-cal-classic');
     const out = classic.render(root, ctx);
-    root.querySelector('.toolbar > .segmented')?.replaceWith(switcher);
+    const bar = root.querySelector('.toolbar');
+    bar?.classList.add('v2-cal-bar');
+    bar?.querySelector('.segmented')?.replaceWith(switcher);
     return out;
   }
 

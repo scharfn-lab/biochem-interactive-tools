@@ -176,6 +176,14 @@ export default [
       find(v.root, '[role="radio"]', 'Agenda').click();
       a.ok(v.root.querySelector('.event-row') || v.root.textContent.includes('Review'), 'agenda shows the event');
       a.equal(v.root.querySelectorAll('[role="radio"]').length, 3, 'one switch, three choices');
+      a.deepEqual([...v.root.querySelectorAll('[role="radio"]')].map((b) => b.textContent.trim()), ['Month', 'Week', 'Agenda']);
+      const spot = () => { const r = v.root.querySelector('.segmented').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; };
+      find(v.root, '[role="radio"]', 'Week').click();
+      const weekSpot = spot();
+      find(v.root, '[role="radio"]', 'Month').click();
+      a.deepEqual(spot(), weekSpot, 'Month keeps the switch where Week has it');
+      find(v.root, '[role="radio"]', 'Agenda').click();
+      a.deepEqual(spot(), weekSpot, 'Agenda keeps the switch where Week has it');
       find(v.root, '[role="radio"]', 'Week').click();
       v.unmount();
     });
@@ -185,6 +193,7 @@ export default [
     await withStore({ settings: SETTINGS, todos: { version: 1, items: [] }, chores: { version: 1, items: [{ id: 'c_dish1234', title: 'Dishes', notes: '', assignee: 'both', recurrence: { type: 'daily' }, startDate: addDays(today, -5), lastCompleted: addDays(today, -1), completedFor: addDays(today, -1), lastCompletedBy: null, createdAt: T, updatedAt: T }] } }, async (store) => {
       const v = mount(v2Todo, store);
       a.ok(find(v.root, '.row', 'Dishes').textContent.includes('Every day'));
+      a.ok(find(v.root, '.row', 'Dishes').textContent.includes('due today'));
       find(v.root, '.row', 'Dishes').querySelector('.check').click();
       a.equal(store.items('chores')[0].lastCompleted, today);
       v.rerender();

@@ -3,7 +3,7 @@
 // title opens the main dashboard's editor for that to-do or chore.
 
 import { h, icon, toast, segmented } from '../../../js/ui.js';
-import { todayISO, choreStatus, describeRecurrence, friendlyDate, reopenChore, addDays } from '../../../js/schema.js';
+import { todayISO, choreStatus, describeRecurrence, dueDay, reopenChore, addDays } from '../../../js/schema.js';
 import { assignees, person } from '../../../js/people.js';
 import { complete, quickAdd, editTodo } from '../../../js/views/todos.js';
 import { markDone, editChore } from '../../../js/views/chores.js';
@@ -69,8 +69,8 @@ function row(store, settings, r, today) {
   const who = person(settings, x.assignee);
   const late = !r.done && r.due && r.due < today;
   const when = r.kind === 'chore'
-    ? h('span', { class: 'v2-repeat' }, icon('repeat'), describeRecurrence(x.recurrence), r.done ? '' : ` · ${late ? `was due ${friendlyDate(r.due, today)}` : r.due === today ? 'due today' : `next ${friendlyDate(r.due, today)}`}`)
-    : x.due && !r.done ? h('span', { class: late ? 'flag' : '' }, late ? `Was due ${friendlyDate(x.due, today)}` : `Due ${friendlyDate(x.due, today)}`) : null;
+    ? h('span', { class: 'v2-repeat' }, icon('repeat'), describeRecurrence(x.recurrence), r.done ? '' : ` · ${late ? 'was due' : 'due'} ${dueDay(r.due, today)}`)
+    : x.due && !r.done ? h('span', { class: late ? 'flag' : '' }, `${late ? 'Was due' : 'Due'} ${dueDay(x.due, today)}`) : null;
   const check = () => {
     if (r.kind === 'chore') {
       if (r.done) { store.put('chores', reopenChore(x, today), { verb: 'reopened', name: x.title.toLowerCase() }); toast(`“${x.title}” is back on today’s list`); } else markDone(store, settings, x, today);

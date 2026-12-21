@@ -233,3 +233,5 @@ button.spot-brief { cursor: pointer; color: var(--ink); box-shadow: inset 0 6px 
 .sb-date.missing { color: var(--late); background: #FBE9E7; font-weight: 800; }
 .sb-date.soon { background: var(--accent); color: var(--accent-text); }
 .sb-date input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+/* Agenda and Month (main dashboard views) under the same bar as Week: grow with their content. */
+.v2-cal.v2-cal-classic { height: auto; min-height: 100%; }

@@ -54,10 +54,13 @@ function addCard(store, settings, items) {
   const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Quick add staples' },
     h('button', { class: 'btn add-grocery', type: 'button', onclick: openAdd }, icon('plus'), 'Add'),
     staples.slice(0, QUICK_COUNT).map((s) => {
-      const there = onList(s.item);
+      // A staple with options (Milk: whole, 2%, …) opens a window to pick one or more kinds.
+      const choices = s.options?.length ? s.options : null;
+      const there = choices ? choices.some(onList) : onList(s.item);
       return h('button', {
-        class: 'chip', type: 'button', 'aria-pressed': String(there),
-        onclick: () => (there ? toast(`${s.item} is already on the list`) : addItem(store, items, { item: s.item, qty: null, unit: '', category: s.category })),
+        class: 'chip', type: 'button', 'aria-pressed': String(there), 'aria-haspopup': choices ? 'dialog' : null,
+        onclick: () => (choices ? openOptionsSheet(store, s)
+          : there ? toast(`${s.item} is already on the list`) : addItem(store, items, { item: s.item, qty: null, unit: '', category: s.category })),
       }, s.emoji ? h('span', { 'aria-hidden': 'true' }, s.emoji) : null, s.item, there ? icon('check') : null);
     }));
   return h('section', { class: 'card', 'aria-label': 'Add groceries' }, chips);
@@ -92,6 +95,63 @@ export function openAddSheet(store) {
     }),
     h('div', { class: 'sheet-actions' }, h('button', { class: 'btn', type: 'button', onclick: () => close() }, 'Done')),
   ], { label: 'Add groceries' });
+}
+
+/**
+ * The window a staple with options opens: one chip per kind, any number can be picked, and
+ * each becomes its own grocery item in the staple's aisle. Kinds already on the list show as
+ * such and can't be picked again.
+ */
+export function openOptionsSheet(store, staple) {
+  const onList = (name) => store.items('groceries').some((g) => !g.checked && sameItem(g.item, name));
+  const picked = new Set();
+  return sheet((close) => {
+    const addBtn = h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => { addMany(store, [...picked], staple.category); close(); } }, 'Add');
+    const refresh = () => {
+      addBtn.disabled = !picked.size;
+      addBtn.textContent = picked.size > 1 ? `Add ${picked.size} items` : 'Add';
+    };
+    const chips = staple.options.map((opt) => {
+      const there = onList(opt);
+      const chip = h('button', {
+        class: 'chip option-chip', type: 'button', 'aria-pressed': 'false', disabled: there,
+        onclick: () => {
+          if (picked.has(opt)) picked.delete(opt); else picked.add(opt);
+          chip.setAttribute('aria-pressed', String(picked.has(opt)));
+          refresh();
+        },
+      }, there ? icon('check') : null, opt, there ? h('small', {}, ' · on the list') : null);
+      return chip;
+    });
+    return [
+      h('h2', {}, staple.emoji ? `${staple.emoji} ` : '', staple.item),
+      h('p', { class: 'muted' }, 'Pick one or more. Each goes on the list separately.'),
+      h('div', { class: 'chips option-chips', role: 'group', 'aria-label': `Kinds of ${staple.item.toLowerCase()}` }, chips),
+      h('div', { class: 'sheet-actions' },
+        h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => close() }, 'Cancel'),
+        addBtn),
+    ];
+  }, { label: staple.item });
+}
+
+/** Adds several items at once with one toast, whose Undo takes them all back. */
+function addMany(store, names, category) {
+  const added = [];
+  for (const name of names) {
+    const items = store.items('groceries');
+    const plan = planAdd(items, { item: name, qty: null, unit: '', category });
+    if (plan.action === 'exists') continue;
+    const before = items.find((g) => g.id === plan.item.id) || null;
+    const verb = { add: 'added', bump: 'added more', uncheck: 'added back' }[plan.action];
+    const saved = store.put('groceries', plan.item, { verb, name: plan.item.item.toLowerCase() });
+    added.push({ saved, before });
+  }
+  if (!added.length) return;
+  toast(`Added ${added.map((x) => x.saved.item).join(', ')}`, {
+    undo: () => added.forEach(({ saved, before }) => (before
+      ? store.put('groceries', before, { verb: 'undid', name: saved.item.toLowerCase() })
+      : store.remove('groceries', saved.id, { verb: 'removed', name: saved.item.toLowerCase() }))),
+  });
 }
 
 function addItem(store, items, entry) {

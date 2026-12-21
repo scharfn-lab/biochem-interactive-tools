@@ -217,6 +217,12 @@ export function friendlyDate(iso, today = todayISO()) {
   return new Intl.DateTimeFormat('en-US', opts).format(UTC_DAY(iso));
 }
 
+/** friendlyDate for use mid-sentence: "due tomorrow", "due Tuesday", "due Jan 1". */
+export function dueDay(iso, today = todayISO()) {
+  const f = friendlyDate(iso, today);
+  return ['Today', 'Tomorrow', 'Yesterday'].includes(f) ? f.toLowerCase() : f;
+}
+
 /** "Saturday, December 19" */
 export function longDate(iso) {
   return new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(UTC_DAY(iso));

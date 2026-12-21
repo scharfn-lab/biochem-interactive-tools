@@ -4,7 +4,7 @@
 
 import { h, icon, toast, sheet, segmented, stepper } from '../ui.js';
 import {
-  todayISO, choreStatus, completeChore, reopenChore, describeRecurrence, friendlyDate, weekday, WEEKDAYS, titleCase, plural, ordinal,
+  todayISO, choreStatus, completeChore, reopenChore, describeRecurrence, friendlyDate, dueDay, weekday, WEEKDAYS, titleCase, plural, ordinal,
 } from '../schema.js';
 import { assignees, person, people } from '../people.js';
 
@@ -89,7 +89,7 @@ export function markDone(store, settings, c, today = todayISO()) {
   const doer = people(settings).some((p) => p.id === c.assignee) ? c.assignee : null;
   const next = { ...completeChore(c, today), lastCompletedBy: doer };
   store.put('chores', next, { verb: 'did', name: c.title.toLowerCase() });
-  toast(`Done: ${c.title}. Next ${friendlyDate(choreStatus(next, today).due, today)}.`, {
+  toast(`Done: ${c.title}. Due again ${dueDay(choreStatus(next, today).due, today)}.`, {
     undo: () => store.put('chores', c, { verb: 'undid', name: c.title.toLowerCase() }),
   });
 }

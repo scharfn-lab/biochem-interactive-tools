@@ -16,11 +16,11 @@
     "nightMode": { "enabled": true, "start": "22:00", "end": "06:00", "dim": 0.55 }
   },
   "staples": [
-    { "item": "Milk", "category": "Dairy & Eggs", "emoji": "🥛" },
+    { "item": "Milk", "category": "Dairy & Eggs", "emoji": "🥛", "options": ["Whole milk", "2% milk", "Lactose-free milk"] },
     { "item": "Eggs", "category": "Dairy & Eggs", "emoji": "🥚" },
-    { "item": "Fruit", "category": "Produce", "emoji": "🍎" },
+    { "item": "Fruit", "category": "Produce", "emoji": "🍎", "options": ["Apples", "Grapes", "Strawberries", "Blueberries"] },
     { "item": "Chicken", "category": "Meat & Seafood", "emoji": "🍗" },
-    { "item": "Steak", "category": "Meat & Seafood", "emoji": "🥩" },
+    { "item": "Steak", "category": "Meat & Seafood", "emoji": "🥩", "options": ["Flank steak", "Filet", "NY strip/sirloin"] },
     { "item": "Yogurt", "category": "Dairy & Eggs", "emoji": "🥣" },
     { "item": "Lettuce", "category": "Produce", "emoji": "🥬" }
   ],

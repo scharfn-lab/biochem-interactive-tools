@@ -123,6 +123,31 @@ export default [
       clearToasts();
     });
   }],
+  ['Groceries: a staple with options opens a window; each picked kind is its own item', async (a) => {
+    const settings = { ...SETTINGS, staples: [{ item: 'Milk', category: 'Dairy & Eggs', options: ['Whole milk', '2% milk', 'Lactose-free milk'] }] };
+    await withStore({ settings, groceries: { version: 1, items: [] } }, async (store) => {
+      const v = mount(groceriesView, store);
+      find(v.root, '.chip', 'Milk').click();
+      let dlg = document.querySelector('dialog.sheet[open]');
+      a.ok(dlg, 'options window opens');
+      a.equal(store.items('groceries').length, 0, 'nothing added until Add');
+      find(dlg, '.chip', 'Whole milk').click();
+      find(dlg, '.chip', 'Lactose-free milk').click();
+      find(dlg, 'button', 'Add 2 items').click();
+      a.deepEqual(store.items('groceries').map((g) => g.item).sort(), ['Lactose-free milk', 'Whole milk']);
+      a.ok(store.items('groceries').every((g) => g.category === 'Dairy & Eggs'), "staple's aisle");
+      v.rerender();
+      a.equal(find(v.root, '.chip', 'Milk').getAttribute('aria-pressed'), 'true', 'chip shows some kind is on the list');
+      find(v.root, '.chip', 'Milk').click();
+      dlg = document.querySelector('dialog.sheet[open]');
+      a.ok(find(dlg, '.chip', 'Whole milk').disabled, 'a kind already on the list can\'t be picked again');
+      find(dlg, 'button', 'Cancel').click();
+      undoLastToast();
+      a.equal(store.items('groceries').length, 0, 'one Undo takes back every kind added');
+      v.unmount();
+      clearToasts();
+    });
+  }],
   ['Groceries: staple chip, check off, clear checked, undo', async (a) => {
     await withStore({ settings: SETTINGS, groceries: { version: 1, items: [] } }, async (store) => {
       const v = mount(groceriesView, store);

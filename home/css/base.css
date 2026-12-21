@@ -591,3 +591,7 @@ dialog.sheet .sheet-body { max-height: calc(100dvh - 48px - env(keyboard-inset-h
 .countdown .cd-emoji { font-size: 1.3rem; }
 .countdown .cd-days { font-weight: 700; white-space: nowrap; }
 .countdown.is-today { background: var(--accent-soft); border-left-color: var(--accent); }
+/* Staple options window (Milk → Whole, 2%, …): big chips, several can be picked. */
+.option-chips .chip { min-height: var(--tap); padding-inline: 20px; font-size: 1.1rem; }
+.option-chips .chip:disabled { opacity: .55; }
+.option-chips .chip small { font-weight: 500; }
