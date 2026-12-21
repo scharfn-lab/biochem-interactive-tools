@@ -24,6 +24,15 @@
     { "item": "Yogurt", "category": "Dairy & Eggs", "emoji": "🥣" },
     { "item": "Lettuce", "category": "Produce", "emoji": "🥬" }
   ],
+  "evenings": {
+    "weekly": {
+      "mon": {"title": "Movie night", "detail": "", "prompt": "Select movie"},
+      "tue": {"title": "Hobby activity", "detail": "Person A: game · Person B: read"},
+      "wed": {"title": "Board game", "detail": "", "prompt": "Pick a game"},
+      "thu": {"title": "Video games", "detail": ""}
+    },
+    "dates": {}
+  },
   "categories": [
     "Produce", "Bakery", "Meat & Seafood", "Deli", "Dairy & Eggs", "Frozen", "Pantry",
     "Canned & Jarred", "Spices & Baking", "Snacks", "Beverages", "Household", "Personal Care", "Pets", "Other"

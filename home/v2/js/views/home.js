@@ -2,11 +2,12 @@
 //
 //   ┌ clock + date + countdowns ┬ weather + next hours ┬ joke ⇄ daily summary ┐
 //   ├ this week's dinners (Mon–Sun)                    ┬ shopping list        ┤
+//   ├ evening activities (same 7 days, tap to change)  │                      │
 //   ├ today's schedule: one lane per person + Together ┼ to do (+ chores due) ┘
 
 import { h, icon, sheet, fitList } from '../../../js/ui.js';
 import { fillEmblem } from '../../../js/themes.js';
-import { todayISO, longDate, shortWeekday, choreStatus, TZ, addDays, minutesNow, describeRecurrence } from '../../../js/schema.js';
+import { todayISO, longDate, shortWeekday, choreStatus, TZ, addDays, minutesNow, describeRecurrence, weekday } from '../../../js/schema.js';
 import { timeLabel, clock as clockText } from '../../../js/calendar.js';
 import { upcoming, daysText, calendarMarkers } from '../../../js/countdowns.js';
 import * as weather from '../../../js/weather.js';
@@ -19,6 +20,7 @@ import { personBrief, weatherTip } from '../brief.js';
 import { reminders } from '../subscriptions.js';
 import { people as peopleOf } from '../../../js/people.js';
 import { jokeFor } from '../jokes.js';
+import { eveningFor, setEvening, detailLine, DAY_NAMES } from '../evenings.js';
 
 export const title = 'Home';
 export const files = ['todos', 'chores', 'subscriptions', 'groceries', 'meals', 'menu', 'countdowns', 'calendar', 'settings'];
@@ -41,6 +43,7 @@ export function render(root, { store, navigate }) {
     spotCard(store, settings, today, events, cleanups),
     h('div', { class: 'v2-left' },
       dinnersStrip(store, today, navigate),
+      eveningsStrip(store, settings, today),
       lanesBlock(store, settings, today, events, use24, cleanups, navigate)),
     h('div', { class: 'v2-right' },
       shoppingCard(store, cleanups),
@@ -217,6 +220,67 @@ function dinnersStrip(store, today, navigate) {
       h('span', { class: 'dn-wd' }, isToday ? 'Tonight' : shortWeekday(date)),
       h('span', { class: `dn-meal${name ? ' serif' : ' none'}` }, name || 'Plan it')));
     })));
+}
+
+// ── Evening activities ──────────────────────────────────────────────────────
+// Same seven days as the dinners. Each box shows that night's plan (settings.evenings);
+// tapping one opens a window to change it for that night, or for every week from then on.
+
+function eveningsStrip(store, settings, today) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  return h('section', { class: 'v2-dinners v2-evenings', 'aria-label': 'Evening activities' },
+    h('div', { class: 'g-head' }, h('span', { class: 'label' }, 'Evening activities')),
+    h('ol', { class: 'dn-days' }, days.map((date) => {
+      const { entry } = eveningFor(settings.evenings, date);
+      const line = detailLine(entry);
+      const isToday = date === today;
+      return h('li', {}, h('button', {
+        class: `dn-day ev-day${isToday ? ' is-today' : ''}`, type: 'button',
+        'aria-label': `${DAY_NAMES[weekday(date)]} evening: ${entry ? `${entry.title}${line.text && !line.hint ? `, ${line.text}` : ''}` : 'to be decided'}. Tap to change.`,
+        onclick: () => editEvening(store, date, today),
+      },
+      h('span', { class: 'dn-wd' }, isToday ? 'Tonight' : shortWeekday(date)),
+      h('span', { class: `dn-meal${entry ? ' serif' : ' none'}` }, entry ? entry.title : 'TBD'),
+      line.text ? h('span', { class: `ev-detail${line.hint ? ' hint' : ''}` }, line.text) : null));
+    })));
+}
+
+/** The window for one evening: activity, details, and "every <weekday> from now on". */
+export function editEvening(store, date, today = todayISO()) {
+  const evenings = store.settings().evenings || {};
+  const { entry } = eveningFor(evenings, date);
+  const dayName = DAY_NAMES[weekday(date)];
+  const title = h('input', { class: 'input', type: 'text', value: entry?.title || '', placeholder: 'e.g. Movie night', 'aria-label': 'Activity', autocomplete: 'off', enterkeyhint: 'next' });
+  const detail = h('input', { class: 'input', type: 'text', value: entry?.detail || '', placeholder: entry?.prompt || 'Details (optional)', 'aria-label': 'Details', autocomplete: 'off', enterkeyhint: 'done' });
+  const repeat = h('input', { type: 'checkbox', 'aria-label': `Use this every ${dayName} from now on` });
+  // One-tap activity names: every weekday's usual plan, plus what's planned this week.
+  const known = new Set(Object.values(evenings.weekly || {}).map((e) => e.title));
+  for (const e of Object.values(evenings.dates || {})) if (e) known.add(e.title);
+  const save = (close, next) => {
+    const value = next === undefined
+      ? (title.value.trim() ? { title: title.value, detail: detail.value, prompt: entry?.prompt } : null)
+      : next;
+    close();
+    store.setSetting('evenings', setEvening(store.settings().evenings, date, value, { repeat: repeat.checked, today }),
+      { verb: repeat.checked ? 'planned every' : 'planned', name: `${dayName.toLowerCase()} evening` });
+  };
+  return sheet((close) => [
+    h('h2', {}, `${date === today ? 'Tonight' : dayName} · ${longDate(date).replace(/^\w+, /, '')}`),
+    h('label', { class: 'field' }, h('span', {}, 'Activity'), title),
+    known.size ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Usual activities' }, [...known].sort().map((t) => h('button', {
+      class: 'chip', type: 'button', onclick: () => {
+        title.value = t;
+        const usual = Object.values(evenings.weekly || {}).find((e) => e.title === t);
+        if (usual?.prompt && !detail.value) detail.placeholder = usual.prompt;
+      },
+    }, t))) : null,
+    h('label', { class: 'field' }, h('span', {}, 'Details'), detail),
+    h('label', { class: 'ev-repeat' }, repeat, h('span', {}, `Use this every ${dayName} from now on`)),
+    h('div', { class: 'sheet-actions' },
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => save(close, null) }, 'Make it TBD'),
+      h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => close() }, 'Cancel'),
+      h('button', { class: 'btn', type: 'button', onclick: () => save(close) }, 'Save')),
+  ], { label: `${dayName} evening` });
 }
 
 // ── Today's schedule, one lane per person ───────────────────────────────────

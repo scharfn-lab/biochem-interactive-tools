@@ -7,6 +7,7 @@ import { totals, reminders, priceText, MISSING_DATE } from '../v2/js/subscriptio
 import * as v2Projects from '../v2/js/views/projects.js';
 import * as v2Subs from '../v2/js/views/subscriptions.js';
 import { JOKES, jokeFor } from '../v2/js/jokes.js';
+import { eveningFor, setEvening, detailLine } from '../v2/js/evenings.js';
 import { sections } from '../v2/js/views/todo.js';
 import * as v2Home from '../v2/js/views/home.js';
 import * as v2Calendar from '../v2/js/views/calendar.js';
@@ -118,6 +119,25 @@ export default [
     a.deepEqual(jokeFor('2026-12-20'), jokeFor('2026-12-20'));
     a.ok(jokeFor('2026-12-20') !== jokeFor('2026-12-21'));
   }],
+  ['evenings: weekly plan, one-night changes, "every week from now on"', (a) => {
+    const mon = '2026-12-21'; const nextMon = '2026-12-28'; const tue = '2026-12-22';
+    const plan = { weekly: { mon: { title: 'Movie night', detail: '', prompt: 'Select movie' } }, dates: {} };
+    a.equal(eveningFor(plan, nextMon).entry.title, 'Movie night', 'weekly plan repeats');
+    a.equal(eveningFor(plan, tue).entry, null, 'no plan = TBD');
+    a.deepEqual(detailLine(eveningFor(plan, mon).entry), { text: 'Select movie', hint: true });
+    let next = setEvening(plan, mon, { title: 'Movie night', detail: 'Up', prompt: 'Select movie' }, { today: mon });
+    a.equal(eveningFor(next, mon).entry.detail, 'Up', 'this week only');
+    a.equal(eveningFor(next, nextMon).entry.detail, '', 'next week keeps the usual plan');
+    next = setEvening(next, nextMon, null, { today: mon });
+    a.equal(eveningFor(next, nextMon).entry, null, 'TBD for one night');
+    next = setEvening(next, mon, { title: 'Game night', detail: '' }, { repeat: true, today: mon });
+    a.equal(next.weekly.mon.title, 'Game night');
+    a.equal(eveningFor(next, nextMon).entry.title, 'Game night', 'repeat clears later one-night changes on that weekday');
+    a.equal(eveningFor(next, '2027-01-04').entry.title, 'Game night');
+    next = setEvening({ weekly: {}, dates: { '2026-12-01': null, [tue]: { title: 'Out' } } }, mon, null, { today: mon });
+    a.ok(!('2026-12-01' in next.dates), 'old changes are pruned');
+    a.ok(tue in next.dates, 'recent ones stay');
+  }],
   ['to do: chores and to-dos share sections; done today and filters', (a) => {
     const today = '2026-12-20';
     const todos = [
@@ -165,6 +185,35 @@ export default [
       find(v.root, '.v2-item', 'Mail cards').click();
       a.equal(store.items('todos')[0].done, true);
       a.ok(v.root.querySelector('.spot'), 'joke / summary card');
+      v.unmount();
+      closeSheets();
+    });
+  }],
+  ['v2 Home: evening boxes show the plan; the window changes one night or every week', async (a) => {
+    const today = todayISO();
+    const settings = { ...SETTINGS, evenings: { weekly: { [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${today}T12:00:00Z`).getUTCDay()]]: { title: 'Movie night', detail: '', prompt: 'Select movie' } }, dates: {} } };
+    await withStore({ settings }, async (store) => {
+      const v = mount(v2Home, store);
+      const box = () => v.root.querySelectorAll('.ev-day')[0];
+      a.equal(v.root.querySelectorAll('.ev-day').length, 7);
+      a.ok(box().textContent.includes('Movie night') && box().textContent.includes('Select movie'));
+      a.ok(v.root.querySelectorAll('.ev-day')[1].textContent.includes('TBD'), 'no plan shows TBD');
+      box().click();
+      let dlg = document.querySelector('dialog.sheet[open]');
+      dlg.querySelectorAll('input[type="text"]')[1].value = 'Up';
+      find(dlg, 'button', 'Save').click();
+      a.equal(store.settings().evenings.dates[today].detail, 'Up');
+      a.equal(store.settings().evenings.weekly[Object.keys(settings.evenings.weekly)[0]].detail, '', 'weekly plan untouched');
+      v.rerender();
+      a.ok(box().textContent.includes('Up'));
+      box().click();
+      dlg = document.querySelector('dialog.sheet[open]');
+      dlg.querySelector('input[type="text"]').value = 'Puzzle night';
+      dlg.querySelector('input[type="checkbox"]').checked = true;
+      find(dlg, 'button', 'Save').click();
+      const ev = store.settings().evenings;
+      a.equal(Object.values(ev.weekly)[0].title, 'Puzzle night', 'checkbox saves it for every week');
+      a.ok(!(today in ev.dates), 'and drops this week\'s one-off');
       v.unmount();
       closeSheets();
     });
