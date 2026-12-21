@@ -51,7 +51,7 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 /* ── Home grid ───────────────────────── */
 .v2-home {
   display: grid; height: 100%;
-  grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 232px minmax(0, 1fr); gap: 26px var(--g);
+  grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: 232px 350px minmax(0, 1fr); gap: 26px var(--g);
 }
 .v2-top { border-bottom: 3px solid var(--ink); padding-bottom: 16px; min-width: 0; }
 .t-clock { grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; }
@@ -99,8 +99,20 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 .spot-dots i.on { background: currentColor; opacity: 1; }
 .v2-spot:has(.spot-joke) .spot-swap { color: var(--accent-text); }
 
-.v2-left { grid-column: span 8; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 20px; min-height: 0; }
-.v2-right { grid-column: span 4; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: var(--g); min-height: 0; }
+.v2-left { grid-column: span 7; display: grid; grid-template-rows: auto auto; align-content: start; gap: 20px; min-height: 0; min-width: 0; }
+/* Shopping and To Do side by side, right of the dinners and evenings. */
+.v2-lists { grid-column: span 5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); min-height: 0; min-width: 0; }
+.v2-lists .v2-card { padding: 16px 18px; }
+.v2-lists .v2-items.two { display: block; }
+.v2-lists .v2-item { font-size: 20px; min-height: 48px; gap: 12px; }
+/* Bottom row: today's schedule (left) and a photo from the album (right). */
+.v2-home > .v2-lanes { grid-column: span 7; min-width: 0; }
+.v2-photo { grid-column: span 5; position: relative; min-height: 0; border: 0; padding: 0; border-radius: var(--r); overflow: hidden; background: #111; cursor: pointer; }
+.v2-photo.is-empty { background: var(--card); display: grid; place-items: center; cursor: default; padding: 24px; }
+.ph-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.ph-layer.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ph-layer { transition: none; } }
+.reduce-motion .ph-layer { transition: none; }
 
 .g-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--ink); padding-bottom: 6px; margin-bottom: 12px; }
 .g-link { font: inherit; font-size: 16px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); background: none; border: 0; padding: 6px 2px; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
@@ -116,9 +128,9 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 .dn-day.is-today .dn-meal.none { color: inherit; opacity: .8; }
 /* Evening activities: same boxes as the dinners, a little shorter, with a detail line. */
 .v2-evenings .g-head { margin-bottom: 10px; }
-.ev-day { height: 108px; gap: 4px; }
-.ev-day .dn-meal { font-size: 24px; -webkit-line-clamp: 1; }
-.ev-detail { font-size: 15px; font-weight: 600; line-height: 1.15; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ev-day { height: 128px; gap: 3px; }
+.ev-day .dn-meal { font-size: 22px; line-height: 1; -webkit-line-clamp: 2; flex: none; }
+.ev-detail { font-size: 14px; font-weight: 600; line-height: 1.15; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ev-detail.hint { color: var(--mute); font-style: italic; }
 .ev-day.is-today .ev-detail { color: inherit; opacity: .9; }
 .ev-repeat { display: flex; align-items: center; gap: 14px; min-height: var(--tap); margin: 4px 0 8px; font-weight: 600; cursor: pointer; }

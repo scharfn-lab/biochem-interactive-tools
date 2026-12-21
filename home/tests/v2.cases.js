@@ -190,6 +190,39 @@ export default [
       closeSheets();
     });
   }],
+  ['Home photo: a random pick that never repeats the current one', (a) => {
+    a.equal(v2Home.randomOther(1, 0), 0);
+    for (let cur = 0; cur < 4; cur++) {
+      for (const r of [0, 0.3, 0.6, 0.999]) {
+        const i = v2Home.randomOther(4, cur, () => r);
+        a.ok(i >= 0 && i < 4 && i !== cur, `n=4 cur=${cur} r=${r} gave ${i}`);
+      }
+    }
+    const seen = new Set(Array.from({ length: 200 }, () => v2Home.randomOther(5, 2)));
+    a.deepEqual([...seen].sort(), [0, 1, 3, 4], 'every other photo comes up');
+  }],
+  ['v2 Home: shopping and to do sit side by side; the photo tile shows one album photo', async (a) => {
+    const items = ['a', 'b', 'c'].map((x, i) => ({ id: `p_00000000${i}${i}`, url: `https://lh3.googleusercontent.com/pw/${x}`, w: 4, h: 3 }));
+    await withStore({ settings: SETTINGS, photos: { version: 1, generatedAt: T, ok: true, error: null, items } }, async (store) => {
+      const v = mount(v2Home, store);
+      const lists = v.root.querySelector('.v2-lists');
+      a.equal(lists.querySelectorAll(':scope > .v2-card').length, 2, 'two cards in the lists area');
+      const tile = v.root.querySelector('.v2-photo');
+      a.ok(tile, 'photo tile');
+      a.equal(tile.querySelectorAll('.ph-thumb, .ph-nav, .ph-count').length, 0, 'just the photo, no slideshow controls');
+      const src = () => [...tile.querySelectorAll('img')].map((i) => i.getAttribute('src')).filter(Boolean);
+      a.ok(src().length === 1 && /\/pw\/[abc]=w1000-h700$/.test(src()[0]));
+      const first = src()[0];
+      tile.click(); // (the fake addresses never load, so the fade doesn't swap layers here)
+      a.ok(src().length === 1 && src()[0] !== first, 'a tap asks for a different photo');
+      v.unmount();
+    });
+    await withStore({ settings: SETTINGS }, async (store) => {
+      const v = mount(v2Home, store);
+      a.ok(v.root.querySelector('.v2-photo.is-empty'), 'placeholder until the album is connected');
+      v.unmount();
+    });
+  }],
   ['v2 Home: evening boxes show the plan; the window changes one night or every week', async (a) => {
     const today = todayISO();
     const settings = { ...SETTINGS, evenings: { weekly: { [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${today}T12:00:00Z`).getUTCDay()]]: { title: 'Movie night', detail: '', prompt: 'Select movie' } }, dates: {} } };

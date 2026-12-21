@@ -1,9 +1,9 @@
 // views/home.js (draft v2) — the superscreen-style Today screen. It never scrolls.
 //
 //   ┌ clock + date + countdowns ┬ weather + next hours ┬ joke ⇄ daily summary ┐
-//   ├ this week's dinners (Mon–Sun)                    ┬ shopping list        ┤
-//   ├ evening activities (same 7 days, tap to change)  │                      │
-//   ├ today's schedule: one lane per person + Together ┼ to do (+ chores due) ┘
+//   ├ this week's dinners (Mon–Sun)                    ┬ shopping  ┬ to do    ┤
+//   ├ evening activities (same 7 days, tap to change)  │ list      │ (+chores)┤
+//   ├ today's schedule: one lane per person + Together ┼ a random album photo ┘
 
 import { h, icon, sheet, fitList } from '../../../js/ui.js';
 import { fillEmblem } from '../../../js/themes.js';
@@ -21,9 +21,11 @@ import { reminders } from '../subscriptions.js';
 import { people as peopleOf } from '../../../js/people.js';
 import { jokeFor } from '../jokes.js';
 import { eveningFor, setEvening, detailLine, DAY_NAMES } from '../evenings.js';
+import { sized } from './photos.js';
 
 export const title = 'Home';
-export const files = ['todos', 'chores', 'subscriptions', 'groceries', 'meals', 'menu', 'countdowns', 'calendar', 'settings'];
+export const files = ['todos', 'chores', 'subscriptions', 'groceries', 'meals', 'menu', 'countdowns', 'calendar', 'settings', 'photos'];
+const PHOTO_MS = 20 * 1000; // the Home photo changes this often, to a random one
 
 const ROTATE_MS = 40 * 1000;     // joke ⇄ summary
 const PAUSE_MS = 2 * 60 * 1000;  // after a tap, hold still this long
@@ -43,11 +45,12 @@ export function render(root, { store, navigate }) {
     spotCard(store, settings, today, events, cleanups),
     h('div', { class: 'v2-left' },
       dinnersStrip(store, today, navigate),
-      eveningsStrip(store, settings, today),
-      lanesBlock(store, settings, today, events, use24, cleanups, navigate)),
-    h('div', { class: 'v2-right' },
+      eveningsStrip(store, settings, today)),
+    h('div', { class: 'v2-lists' },
       shoppingCard(store, cleanups),
-      todoCard(store, settings, today, cleanups, navigate)));
+      todoCard(store, settings, today, cleanups, navigate)),
+    lanesBlock(store, settings, today, events, use24, cleanups, navigate),
+    photoTile(store, cleanups));
   return () => cleanups.forEach((fn) => fn());
 }
 
@@ -281,6 +284,44 @@ export function editEvening(store, date, today = todayISO()) {
       h('button', { class: 'btn btn-quiet', type: 'button', onclick: () => close() }, 'Cancel'),
       h('button', { class: 'btn', type: 'button', onclick: () => save(close) }, 'Save')),
   ], { label: `${dayName} evening` });
+}
+
+// ── A photo from the album ──────────────────────────────────────────────────
+// Just the picture: every PHOTO_MS it fades to a random other photo (tap for another now).
+
+/** Pure: a random index in [0, n) that isn't `current` (when there's a choice). */
+export function randomOther(n, current, rand = Math.random) {
+  if (n <= 1) return 0;
+  const i = Math.floor(rand() * (n - 1));
+  return i >= current ? i + 1 : i;
+}
+
+function photoTile(store, cleanups) {
+  const items = store.doc('photos')?.items || [];
+  if (!items.length) {
+    return h('section', { class: 'v2-photo is-empty', 'aria-label': 'Photo' },
+      h('p', { class: 'v2-empty' }, 'Photos from your shared album appear here.'));
+  }
+  const layers = [0, 1].map(() => h('img', { class: 'ph-layer', alt: '', referrerpolicy: 'no-referrer', decoding: 'async' }));
+  let front = 0;
+  let index = -1;
+  const show = () => {
+    index = randomOther(items.length, index < 0 ? -1 : index);
+    const next = layers[1 - front];
+    next.onload = () => {
+      next.classList.add('on');
+      layers[front].classList.remove('on');
+      front = 1 - front;
+    };
+    next.src = sized(items[index].url, 1000, 700);
+  };
+  const tile = h('button', { class: 'v2-photo', type: 'button', 'aria-label': 'Photo from the album. Tap for another.', onclick: () => { show(); restart(); } }, layers);
+  let timer;
+  const restart = () => { clearInterval(timer); if (items.length > 1) timer = setInterval(show, PHOTO_MS); };
+  show();
+  restart();
+  cleanups.push(() => clearInterval(timer));
+  return tile;
 }
 
 // ── Today's schedule, one lane per person ───────────────────────────────────
