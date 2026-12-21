@@ -109,7 +109,7 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 .v2-home > .v2-lanes { grid-column: span 7; min-width: 0; }
 .v2-photo { grid-column: span 5; position: relative; min-height: 0; border: 0; padding: 0; border-radius: var(--r); overflow: hidden; background: #111; cursor: pointer; }
 .v2-photo.is-empty { background: var(--card); display: grid; place-items: center; cursor: default; padding: 24px; }
-.ph-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.ph-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 1.2s ease; }
 .ph-layer.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ph-layer { transition: none; } }
 .reduce-motion .ph-layer { transition: none; }
