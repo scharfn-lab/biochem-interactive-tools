@@ -53,10 +53,10 @@ The v2 page's **Photos** tab shows a shared Google Photos album as a slideshow. 
 1. In the Google Photos app (or photos.google.com), make an album for the kitchen, or open one you already have, and add some photos.
 2. Tap **Share** (or ⋮ → **Share**) and choose **Create link** (in some versions: **Options** → turn on **Link sharing**). Copy the link. It looks like `https://photos.app.goo.gl/…`.
    Anyone who has this link can see the album, so treat it like a password. Don't paste it into chats, notes or commits.
-3. On GitHub, open the private `home-dashboard-data` repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `ALBUM_URL`. Secret: paste the link. Save.
+3. On GitHub, open the private `home-dashboard-data` repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `PHOTO_ALBUM_URL`. Secret: paste the link. Save.
 4. **First run:** open **Actions** → **Refresh photos** → **Run workflow**. After about a minute the Photos tab fills in. After that it runs by itself every 6 hours. Run it by hand any time you want new photos sooner.
 
-This reads the album's public share page, because Google no longer lets apps read albums through its Photos API. It's unofficial: if Google changes that page, the Photos tab keeps showing the last photos it got and notes that it couldn't refresh. Videos in the album are skipped. To stop sharing, turn off link sharing in Google Photos and delete the `ALBUM_URL` secret.
+This reads the album's public share page, because Google no longer lets apps read albums through its Photos API. It's unofficial: if Google changes that page, the Photos tab keeps showing the last photos it got and notes that it couldn't refresh. Videos in the album are skipped. To stop sharing, turn off link sharing in Google Photos and delete the `PHOTO_ALBUM_URL` secret.
 
 ## 5. Set up the kitchen laptop
 
