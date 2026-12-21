@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-19T12:00:00Z",
+  "ok": true,
+  "error": null,
+  "items": [
+    { "id": "p_0000000001", "url": "../demo/photos/beach.svg", "w": 1600, "h": 1000, "taken": "2026-12-10T18:00:00Z" },
+    { "id": "p_0000000002", "url": "../demo/photos/hills.svg", "w": 1600, "h": 1000, "taken": "2026-11-02T15:00:00Z" },
+    { "id": "p_0000000003", "url": "../demo/photos/city.svg", "w": 1000, "h": 1400, "taken": "2026-10-21T01:00:00Z" }
+  ]
+}

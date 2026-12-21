@@ -36,7 +36,7 @@ export const SITE_FILES = [
   'js/app.js', 'js/store.js', 'js/github.js', 'js/merge.js', 'js/schema.js', 'js/ui.js',
   'js/people.js', 'js/grocery.js', 'js/themes.js', 'js/menu.js', 'js/calendar.js', 'js/countdowns.js', 'js/weather.js', 'js/screen.js', 'windows/install-shortcut.ps1',
   'js/views/home.js', 'js/views/settings.js', 'js/views/todos.js', 'js/views/chores.js', 'js/views/groceries.js', 'js/views/notes.js', 'js/views/menu.js', 'js/views/calendar.js',
-  ...['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings', 'projects', 'subscriptions'].map((f) => `demo/${f}.json`),
+  ...['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings', 'projects', 'subscriptions', 'photos'].map((f) => `demo/${f}.json`), 'demo/photos/beach.svg', 'demo/photos/hills.svg', 'demo/photos/city.svg',
   'tests/suites.js', 'tests/schema.cases.js', 'tests/merge.cases.js', 'tests/sync.cases.js', 'tests/grocery.cases.js', 'tests/views.cases.js', 'tests/themes.cases.js', 'tests/menu.cases.js', 'tests/calendar.cases.js', 'tests/countdowns.cases.js', 'tests/weather.cases.js', 'tests/v2.cases.js',
-  'v2/index.html', 'v2/css/v2.css', 'v2/js/app.js', 'v2/js/lanes.js', 'v2/js/brief.js', 'v2/js/jokes.js', 'v2/js/views/home.js', 'v2/js/views/calendar.js', 'v2/js/views/todo.js', 'v2/js/projects.js', 'v2/js/subscriptions.js', 'v2/js/evenings.js', 'v2/js/views/projects.js', 'v2/js/views/subscriptions.js',
+  'v2/index.html', 'v2/css/v2.css', 'v2/js/app.js', 'v2/js/lanes.js', 'v2/js/brief.js', 'v2/js/jokes.js', 'v2/js/views/home.js', 'v2/js/views/calendar.js', 'v2/js/views/todo.js', 'v2/js/projects.js', 'v2/js/subscriptions.js', 'v2/js/evenings.js', 'v2/js/views/photos.js', 'v2/js/views/projects.js', 'v2/js/views/subscriptions.js',
 ];

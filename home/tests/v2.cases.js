@@ -12,6 +12,7 @@ import { sections } from '../v2/js/views/todo.js';
 import * as v2Home from '../v2/js/views/home.js';
 import * as v2Calendar from '../v2/js/views/calendar.js';
 import * as v2Todo from '../v2/js/views/todo.js';
+import * as v2Photos from '../v2/js/views/photos.js';
 import { withStore } from './sync.cases.js';
 import { todayISO, addDays } from '../js/schema.js';
 
@@ -216,6 +217,38 @@ export default [
       a.ok(!(today in ev.dates), 'and drops this week\'s one-off');
       v.unmount();
       closeSheets();
+    });
+  }],
+  ['photos: Google image sizing and newest-first order', (a) => {
+    const g = 'https://lh3.googleusercontent.com/pw/AbC';
+    a.equal(v2Photos.sized(g, 1920, 1080), `${g}=w1920-h1080`);
+    a.equal(v2Photos.sized(g, 240, 180, true), `${g}=w240-h180-c`);
+    a.equal(v2Photos.sized('../demo/photos/beach.svg', 1920, 1080), '../demo/photos/beach.svg', 'other addresses untouched');
+    a.deepEqual(v2Photos.ordered([{ id: 'a', taken: '2026-01-01T00:00:00Z' }, { id: 'b', taken: '2026-06-01T00:00:00Z' }, { id: 'c', taken: null }]).map((p) => p.id), ['b', 'a', 'c']);
+  }],
+  ['v2 Photos: how-to when empty; next, previous and thumbnails step through', async (a) => {
+    await withStore({ settings: SETTINGS, photos: { version: 1, generatedAt: null, ok: false, error: 'No album connected yet', items: [] } }, async (store) => {
+      const v = mount(v2Photos, store);
+      a.ok(v.root.textContent.includes('No photos yet'));
+      a.ok(v.root.textContent.includes('No album connected yet'), 'shows why');
+      v.unmount();
+    });
+    const items = ['a', 'b', 'c'].map((x, i) => ({ id: `p_00000000${i}${i}`, url: `https://lh3.googleusercontent.com/pw/${x}`, w: 4, h: 3, taken: `2026-0${3 - i}-01T00:00:00Z` }));
+    await withStore({ settings: SETTINGS, photos: { version: 1, generatedAt: T, ok: true, error: null, items } }, async (store) => {
+      const v = mount(v2Photos, store);
+      const count = () => v.root.querySelector('.ph-count').textContent;
+      find(v.root, '.ph-thumb', '').click();
+      a.equal(count(), '1 / 3');
+      a.ok(v.root.querySelector('.ph-img').src.endsWith('/pw/a=w1920-h1080'), 'newest first, sized for the screen');
+      v.root.querySelector('.ph-next').click();
+      a.equal(count(), '2 / 3');
+      v.root.querySelector('.ph-prev').click();
+      v.root.querySelector('.ph-prev').click();
+      a.equal(count(), '3 / 3', 'wraps around');
+      v.root.querySelectorAll('.ph-thumb')[1].click();
+      a.equal(count(), '2 / 3');
+      a.ok(v.root.querySelectorAll('.ph-thumb')[1].classList.contains('is-current'));
+      v.unmount();
     });
   }],
   ['v2 Calendar: week by default, Agenda and Month from the same switch', async (a) => {

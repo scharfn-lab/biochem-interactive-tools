@@ -34,7 +34,7 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 /* ── rail ─────────────────────────────── */
 .rail { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; padding: 18px 0 10px; }
 .rail a, .rail-btn {
-  height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
   color: inherit; text-decoration: none; background: none; border: 0; font: inherit;
   font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .6; text-align: center;
 }
@@ -263,3 +263,20 @@ button.spot-brief { cursor: pointer; color: var(--ink); box-shadow: inset 0 6px 
 .sb-date input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 /* Agenda and Month (main dashboard views) under the same bar as Week: grow with their content. */
 .v2-cal.v2-cal-classic { height: auto; min-height: 100%; }
+
+/* ── Photos ──────────────────────────── */
+.v2-photos { display: flex; flex-direction: column; height: 100%; gap: 14px; }
+.ph-stage { position: relative; flex: 1; min-height: 0; background: #111; border-radius: var(--r); overflow: hidden; display: grid; place-items: center; }
+.ph-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.ph-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 72px; height: 120px; border: 0; border-radius: 16px; background: rgb(0 0 0 / .35); color: #fff; font-size: 64px; line-height: 1; display: grid; place-items: center; }
+.ph-prev { left: 16px; }
+.ph-next { right: 16px; }
+.ph-bar { display: flex; align-items: center; gap: 20px; }
+.ph-count { font-weight: 800; font-size: 20px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ph-warn { display: inline-flex; align-items: center; gap: 8px; color: var(--late); font-weight: 700; font-size: 17px; }
+.ph-strip { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior: contain; padding-bottom: 6px; flex: none; }
+.ph-thumb { flex: none; width: 120px; height: 90px; padding: 0; border: 3px solid transparent; border-radius: 12px; overflow: hidden; background: var(--paper-2); }
+.ph-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-thumb.is-current { border-color: var(--accent); }
+.ph-empty { max-width: 900px; }
+.ph-empty h2 { margin-top: 0; }

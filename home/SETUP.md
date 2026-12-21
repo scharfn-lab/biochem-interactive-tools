@@ -46,6 +46,18 @@ The data repo refreshes `data/calendar.json` from your calendar every 15 minutes
 
 To show several Google calendars (a shared family one, say), the simplest route is to put the events you want on one calendar. Only one Google address is read.
 
+## 4b. Photos (v2 page)
+
+The v2 page's **Photos** tab shows a shared Google Photos album as a slideshow. The data repo reads the album every 6 hours with a GitHub Action and saves the photo list in `data/photos.json`. Add photos to the album from any phone and they show up at the next refresh.
+
+1. In the Google Photos app (or photos.google.com), make an album for the kitchen, or open one you already have, and add some photos.
+2. Tap **Share** (or ⋮ → **Share**) and choose **Create link** (in some versions: **Options** → turn on **Link sharing**). Copy the link. It looks like `https://photos.app.goo.gl/…`.
+   Anyone who has this link can see the album, so treat it like a password. Don't paste it into chats, notes or commits.
+3. On GitHub, open the private `home-dashboard-data` repo → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Name: `ALBUM_URL`. Secret: paste the link. Save.
+4. **First run:** open **Actions** → **Refresh photos** → **Run workflow**. After about a minute the Photos tab fills in. After that it runs by itself every 6 hours. Run it by hand any time you want new photos sooner.
+
+This reads the album's public share page, because Google no longer lets apps read albums through its Photos API. It's unofficial: if Google changes that page, the Photos tab keeps showing the last photos it got and notes that it couldn't refresh. Videos in the album are skipped. To stop sharing, turn off link sharing in Google Photos and delete the `ALBUM_URL` secret.
+
 ## 5. Set up the kitchen laptop
 
 **Shortcut that opens full screen.** Download `home/windows/install-shortcut.ps1` from the code repo (on GitHub: open the file → **Download raw file**). Then in the Downloads folder, right-click it → **Run with PowerShell**, or run:

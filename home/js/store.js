@@ -35,6 +35,7 @@ const MODE_KEY = 'hd:mode';
 export function emptyDoc(file) {
   if (file === 'settings') return { version: 1 };
   if (file === 'calendar') return { version: 1, generatedAt: null, sources: [], events: [] };
+  if (file === 'photos') return { version: 1, generatedAt: null, ok: true, error: null, items: [] };
   return { version: 1, items: [] };
 }
 

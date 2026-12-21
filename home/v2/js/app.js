@@ -17,6 +17,7 @@ const VIEWS = {
   projects: () => import('./views/projects.js'),
   subscriptions: () => import('./views/subscriptions.js'),
   notes: () => import('../../js/views/notes.js'),
+  photos: () => import('./views/photos.js'),
   settings: () => import('../../js/views/settings.js'),
 };
 // Names the shared views (and old links) use for tabs that moved or merged.

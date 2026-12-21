@@ -7,7 +7,7 @@
 
 export const TZ = 'America/New_York';
 
-export const FILES = ['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings', 'projects', 'subscriptions'];
+export const FILES = ['todos', 'chores', 'groceries', 'meals', 'menu', 'notes', 'countdowns', 'calendar', 'settings', 'projects', 'subscriptions', 'photos'];
 
 const ID_PREFIX = {
   todos: 't', chores: 'c', groceries: 'g', meals: 'ml', notes: 'n', countdowns: 'cd', projects: 'pj', subscriptions: 'sb',
