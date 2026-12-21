@@ -25,7 +25,7 @@ import { sized } from './photos.js';
 
 export const title = 'Home';
 export const files = ['todos', 'chores', 'subscriptions', 'groceries', 'meals', 'menu', 'countdowns', 'calendar', 'settings', 'photos'];
-const PHOTO_MS = 20 * 1000; // the Home photo changes this often, to a random one
+const PHOTO_MS = 10 * 1000; // the Home photo changes this often, to a random one
 
 const ROTATE_MS = 40 * 1000;     // joke ⇄ summary
 const PAUSE_MS = 2 * 60 * 1000;  // after a tap, hold still this long
@@ -315,7 +315,11 @@ function photoTile(store, cleanups) {
     };
     next.src = sized(items[index].url, 1000, 700);
   };
-  const tile = h('button', { class: 'v2-photo', type: 'button', 'aria-label': 'Photo from the album. Tap for another.', onclick: () => { show(); restart(); } }, layers);
+  // The whole panel is a "show another" button; the corner button opens the Photos tab.
+  const tile = h('section', { class: 'v2-photo', 'aria-label': 'Photo from the album' },
+    layers,
+    h('button', { class: 'ph-tap', type: 'button', 'aria-label': 'Show another photo', onclick: () => { show(); restart(); } }),
+    h('a', { class: 'ph-open', href: '#/photos', 'aria-label': 'Open the Photos tab' }, icon('photo')));
   let timer;
   const restart = () => { clearInterval(timer); if (items.length > 1) timer = setInterval(show, PHOTO_MS); };
   show();

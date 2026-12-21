@@ -1,12 +1,12 @@
 // views/photos.js (draft v2) — a slideshow of the shared Google Photos album. photos.json is
 // written by the data repo's Refresh photos Action (every 6 hours); this page only reads it.
-// One big photo (advances every 10 s, ‹ › to step, pause), and a strip of thumbnails to jump.
+// One big photo (advances every 5 s, ‹ › to step, pause), and a strip of thumbnails to jump.
 
 import { h, icon } from '../../../js/ui.js';
 
 export const title = 'Photos';
 export const files = ['photos'];
-const ADVANCE_MS = 10 * 1000;
+const ADVANCE_MS = 5 * 1000;
 const ui = { index: 0, playing: true, scroll: 0 }; // survives re-renders and tab switches
 
 /** Google's image server sizes on request: "=w1920-h1080" fits a box, "-c" crops to it. */

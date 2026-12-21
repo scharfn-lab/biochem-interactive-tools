@@ -213,8 +213,9 @@ export default [
       const src = () => [...tile.querySelectorAll('img')].map((i) => i.getAttribute('src')).filter(Boolean);
       a.ok(src().length === 1 && /\/pw\/[abc]=w1000-h700$/.test(src()[0]));
       const first = src()[0];
-      tile.click(); // (the fake addresses never load, so the fade doesn't swap layers here)
+      tile.querySelector('.ph-tap').click(); // (the fake addresses never load, so the fade doesn't swap layers here)
       a.ok(src().length === 1 && src()[0] !== first, 'a tap asks for a different photo');
+      a.equal(tile.querySelector('.ph-open').getAttribute('href'), '#/photos', 'corner button opens the Photos tab');
       v.unmount();
     });
     await withStore({ settings: SETTINGS }, async (store) => {
