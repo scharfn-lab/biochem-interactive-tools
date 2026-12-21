@@ -25,11 +25,14 @@ export function render(root, { store }) {
     missing ? h('div', { class: 'sb-missing' }, `${missing} renewal date${missing === 1 ? '' : 's'} to enter`) : null,
     items.some((i) => i.priceEstimate) ? h('div', { class: 'muted' }, 'Prices marked “estimate” are typical list prices. Tap a price to correct it.') : null));
 
-  for (const [kind, label] of [['pass', 'Passes'], ['streaming', 'Streaming']]) {
-    const list = items.filter((i) => i.kind === kind).sort((a, b) => a.name.localeCompare(b.name));
-    if (!list.length) continue;
-    root.append(h('h2', { class: 'section-title' }, label, h('span', {}, String(list.length))));
-    root.append(h('ul', { class: 'rows sb-rows' }, list.map((i) => row(store, settings, i, today))));
+  // Passes on the left, Streaming on the right, so everything fits on one screen.
+  if (items.length) {
+    root.append(h('div', { class: 'sb-cols' }, [['pass', 'Passes'], ['streaming', 'Streaming']].map(([kind, label]) => {
+      const list = items.filter((i) => i.kind === kind).sort((a, b) => a.name.localeCompare(b.name));
+      return h('section', { class: 'sb-col', 'aria-label': label },
+        h('h2', { class: 'section-title' }, label, h('span', {}, String(list.length))),
+        list.length ? h('ul', { class: 'rows sb-rows' }, list.map((i) => row(store, settings, i, today))) : h('p', { class: 'muted' }, 'None yet.'));
+    })));
   }
   if (!items.length) root.append(h('p', { class: 'empty card' }, 'No subscriptions yet. Ask Claude on your phone to add one.'));
 }
@@ -54,17 +57,22 @@ function row(store, settings, i, today) {
   },
   h('span', {}, i.renews ? `Renews ${friendlyDate(i.renews, today)}` : MISSING_DATE),
   picker);
+  const small = (el) => { el.classList.add('sb-seg'); return el; };
+  // Left: name with the price beside it, whose underneath. Right: the date, renew/cancel underneath.
   return h('li', { class: `row sb-row${i.decision === 'cancel' ? ' is-cancel' : ''}` },
-    h('div', { class: 'sb-name' }, h('span', { class: 'row-title' }, i.name),
-      h('button', { class: 'sb-price', type: 'button', onclick: () => editPrice(store, i) },
-        priceText(i), i.priceEstimate ? h('small', {}, ' estimate') : null, icon('edit'))),
-    segmented({ label: `Whose ${i.name}`, value: i.who, options: whoOptions(settings, i.kind), onChange: (v) => save({ who: v }, 'set owner of') }),
-    segmented({
-      label: `Renew or cancel ${i.name}`, value: i.decision,
-      options: [{ value: 'renew', label: 'Renew' }, { value: 'cancel', label: 'Cancel' }],
-      onChange: (v) => save({ decision: v }, v === 'cancel' ? 'marked cancel' : 'marked renew'),
-    }),
-    date);
+    h('div', { class: 'sb-name' },
+      h('div', { class: 'sb-line' },
+        h('span', { class: 'row-title' }, i.name),
+        h('button', { class: 'sb-price', type: 'button', 'aria-label': `Price of ${i.name}: ${priceText(i)}${i.priceEstimate ? ', estimate' : ''}`, onclick: () => editPrice(store, i) },
+          priceText(i), i.priceEstimate ? h('small', {}, ' estimate') : null, icon('edit'))),
+      small(segmented({ label: `Whose ${i.name}`, value: i.who, options: whoOptions(settings, i.kind), onChange: (v) => save({ who: v }, 'set owner of') }))),
+    h('div', { class: 'sb-side' },
+      date,
+      small(segmented({
+        label: `Renew or cancel ${i.name}`, value: i.decision,
+        options: [{ value: 'renew', label: 'Renew' }, { value: 'cancel', label: 'Cancel' }],
+        onChange: (v) => save({ decision: v }, v === 'cancel' ? 'marked cancel' : 'marked renew'),
+      }))));
 }
 
 function editPrice(store, i) {

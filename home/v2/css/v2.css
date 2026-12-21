@@ -224,12 +224,22 @@ button.spot-brief { cursor: pointer; color: var(--ink); box-shadow: inset 0 6px 
 .sb-summary > div { display: flex; align-items: baseline; gap: 10px; }
 .sb-summary b { font-size: 44px; font-weight: 800; font-stretch: 75%; }
 .sb-missing { color: var(--late); font-weight: 800; }
-.sb-row { display: grid; grid-template-columns: minmax(220px, 1.1fr) auto auto minmax(250px, 1fr); gap: 18px; align-items: center; padding: 10px 16px; }
+.sb-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--g); align-items: start; }
+.sb-col .section-title { margin-top: 4px; }
+.sb-rows { gap: 8px; }
+.sb-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 14px; align-items: center; min-height: 0; padding: 8px 12px 8px 16px; }
 .sb-row.is-cancel .row-title { text-decoration: line-through; color: var(--mute); }
-.sb-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.sb-price { align-self: flex-start; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; min-height: 40px; padding: 0; }
+.sb-name { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sb-line { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; min-width: 0; }
+.sb-price { border: 0; background: none; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 0; }
 .sb-price small { color: var(--mute); font-weight: 600; font-style: italic; }
-.sb-date { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 16px; border-radius: 14px; background: var(--paper-2); font-weight: 700; }
+.sb-side { display: flex; flex-direction: column; gap: 6px; }
+/* Smaller switches (whose, renew/cancel) so every subscription fits without scrolling. */
+.sb-seg { gap: 6px; flex-wrap: nowrap; }
+.sb-seg button { min-height: 44px; padding: 0 12px; font-size: 16px; border-radius: 11px; gap: 6px; }
+.sb-seg .dot { width: 11px; height: 11px; }
+.sb-side .sb-seg button { flex: 1; justify-content: center; }
+.sb-date { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 11px; background: var(--paper-2); font-weight: 700; font-size: 17px; text-align: center; }
 .sb-date.missing { color: var(--late); background: #FBE9E7; font-weight: 800; }
 .sb-date.soon { background: var(--accent); color: var(--accent-text); }
 .sb-date input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
