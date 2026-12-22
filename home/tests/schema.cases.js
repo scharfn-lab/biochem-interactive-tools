@@ -1,11 +1,17 @@
 // Date math and chore recurrence (js/schema.js).
 import {
-  dayNum, addDays, weekday, daysInMonth, todayISO, mondayOf, nextDue, completeChore, choreStatus, newId, reopenChore, describeRecurrence, dueDay,
+  dayNum, addDays, weekday, daysInMonth, todayISO, mondayOf, nextDue, completeChore, choreStatus, newId, reopenChore, describeRecurrence, dueDay, upcomingWeek,
 } from '../js/schema.js';
 
 const chore = (recurrence, extra = {}) => ({ recurrence, startDate: '2026-12-01', lastCompleted: null, completedFor: null, ...extra });
 
 export default [
+  ['upcomingWeek: Monday to Sunday, each the next one to come', (a) => {
+    a.deepEqual(upcomingWeek('2026-12-21'), ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], 'on a Monday: this week');
+    a.deepEqual(upcomingWeek('2026-12-23'), ['2026-12-28', '2026-12-29', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], 'on a Wednesday: next Mon and Tue');
+    a.deepEqual(upcomingWeek('2026-12-27'), ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2026-12-27'], 'on a Sunday: today is last');
+    a.deepEqual(upcomingWeek('2026-12-23', 1)[2], '2026-12-30', 'a week later');
+  }],
   ['dueDay reads mid-sentence: "due tomorrow", "due Tuesday", "due Jan 1"', (a) => {
     const today = '2026-12-21'; // a Monday
     a.equal(dueDay(today, today), 'today');

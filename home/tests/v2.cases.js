@@ -224,15 +224,28 @@ export default [
       v.unmount();
     });
   }],
+  ['v2 Home: dinners and evenings run Monday to Sunday, today marked', async (a) => {
+    const today = todayISO();
+    await withStore({ settings: SETTINGS }, async (store) => {
+      const v = mount(v2Home, store);
+      for (const sel of ['.v2-dinners:not(.v2-evenings) .dn-day', '.ev-day']) {
+        const boxes = [...v.root.querySelectorAll(sel)];
+        a.equal(boxes.length, 7);
+        a.deepEqual(boxes.map((b) => b.getAttribute('aria-label').split(/[: ]/)[0].slice(0, 3)), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], `${sel}: Monday first`);
+        a.equal(boxes.filter((b) => b.classList.contains('is-today')).length, 1, `${sel}: one today`);
+      }
+      v.unmount();
+    });
+  }],
   ['v2 Home: evening boxes show the plan; the window changes one night or every week', async (a) => {
     const today = todayISO();
     const settings = { ...SETTINGS, evenings: { weekly: { [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date(`${today}T12:00:00Z`).getUTCDay()]]: { title: 'Movie night', detail: '', prompt: 'Select movie' } }, dates: {} } };
     await withStore({ settings }, async (store) => {
       const v = mount(v2Home, store);
-      const box = () => v.root.querySelectorAll('.ev-day')[0];
+      const box = () => v.root.querySelector('.ev-day.is-today');
       a.equal(v.root.querySelectorAll('.ev-day').length, 7);
       a.ok(box().textContent.includes('Movie night') && box().textContent.includes('Select movie'));
-      a.ok(v.root.querySelectorAll('.ev-day')[1].textContent.includes('TBD'), 'no plan shows TBD');
+      a.ok(v.root.querySelector('.ev-day:not(.is-today)').textContent.includes('TBD'), 'no plan shows TBD');
       box().click();
       let dlg = document.querySelector('dialog.sheet[open]');
       dlg.querySelectorAll('input[type="text"]')[1].value = 'Up';
@@ -290,7 +303,10 @@ export default [
     await withStore({ settings: SETTINGS, calendar: { version: 1, generatedAt: T, sources: [], events: [ev('o1', 'outlook', `${addDays(today, 2)}T10:00:00-05:00`, `${addDays(today, 2)}T11:00:00-05:00`, { title: 'Review' })] } }, async (store) => {
       const v = mount(v2Calendar, store);
       a.equal(v.root.querySelectorAll('.v2-week .day').length, 7);
-      a.ok(v.root.querySelectorAll('.v2-week .day')[2].textContent.includes('Review'));
+      a.ok(v.root.querySelector(`.v2-week .day[aria-label="${addDays(today, 2)}"]`).textContent.includes('Review'));
+      a.deepEqual([...v.root.querySelectorAll('.v2-week .day')].map((d) => new Date(`${d.getAttribute('aria-label')}T12:00:00Z`).getUTCDay()), [1, 2, 3, 4, 5, 6, 0], 'Monday first, Sunday last');
+      a.ok([...v.root.querySelectorAll('.v2-week .day')].every((d) => d.getAttribute('aria-label') >= today), 'never a past day');
+      a.equal(v.root.querySelectorAll('.v2-week .day.is-today').length, 1);
       find(v.root, '[role="radio"]', 'Agenda').click();
       a.ok(v.root.querySelector('.event-row') || v.root.textContent.includes('Review'), 'agenda shows the event');
       a.equal(v.root.querySelectorAll('[role="radio"]').length, 3, 'one switch, three choices');

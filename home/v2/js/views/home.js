@@ -7,7 +7,7 @@
 
 import { h, icon, sheet, fitList } from '../../../js/ui.js';
 import { fillEmblem } from '../../../js/themes.js';
-import { todayISO, longDate, shortWeekday, choreStatus, TZ, addDays, minutesNow, describeRecurrence, weekday } from '../../../js/schema.js';
+import { todayISO, longDate, shortWeekday, choreStatus, TZ, addDays, minutesNow, describeRecurrence, weekday, upcomingWeek } from '../../../js/schema.js';
 import { timeLabel, clock as clockText } from '../../../js/calendar.js';
 import { upcoming, daysText, calendarMarkers } from '../../../js/countdowns.js';
 import * as weather from '../../../js/weather.js';
@@ -208,7 +208,7 @@ function dinnerOn(store, date) {
 }
 
 function dinnersStrip(store, today, navigate) {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i)); // tonight and the next six
+  const days = upcomingWeek(today); // Mon → Sun, each the next one to come (today counts)
   return h('section', { class: 'v2-dinners', 'aria-label': 'Dinners this week' },
     h('div', { class: 'g-head' }, h('span', { class: 'label' }, 'Dinners this week'),
       h('a', { class: 'g-link', href: '#/food' }, 'Menu & shopping ›')),
@@ -216,13 +216,18 @@ function dinnersStrip(store, today, navigate) {
       const name = dinnerOn(store, date);
       const isToday = date === today;
       return h('li', {}, h('button', {
-        class: `dn-day${isToday ? ' is-today' : ''}${date < today ? ' is-past' : ''}`, type: 'button',
+        class: `dn-day${isToday ? ' is-today' : ''}`, type: 'button',
         'aria-label': `${shortWeekday(date)}: ${name || 'nothing planned'}. Open the menu.`,
         onclick: () => navigate('food'),
       },
-      h('span', { class: 'dn-wd' }, isToday ? 'Tonight' : shortWeekday(date)),
+      dayLabel(date, isToday),
       h('span', { class: `dn-meal${name ? ' serif' : ' none'}` }, name || 'Plan it')));
     })));
+}
+
+/** "Tonight", or the weekday with its date ("Mon 28"), since a box may be next week's. */
+function dayLabel(date, isToday) {
+  return h('span', { class: 'dn-wd' }, isToday ? 'Tonight' : [shortWeekday(date), h('span', { class: 'dn-date' }, String(Number(date.slice(8))))]);
 }
 
 // ── Evening activities ──────────────────────────────────────────────────────
@@ -230,7 +235,7 @@ function dinnersStrip(store, today, navigate) {
 // tapping one opens a window to change it for that night, or for every week from then on.
 
 function eveningsStrip(store, settings, today) {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const days = upcomingWeek(today);
   return h('section', { class: 'v2-dinners v2-evenings', 'aria-label': 'Evening activities' },
     h('div', { class: 'g-head' }, h('span', { class: 'label' }, 'Evening activities')),
     h('ol', { class: 'dn-days' }, days.map((date) => {
@@ -242,7 +247,7 @@ function eveningsStrip(store, settings, today) {
         'aria-label': `${DAY_NAMES[weekday(date)]} evening: ${entry ? `${entry.title}${line.text && !line.hint ? `, ${line.text}` : ''}` : 'to be decided'}. Tap to change.`,
         onclick: () => editEvening(store, date, today),
       },
-      h('span', { class: 'dn-wd' }, isToday ? 'Tonight' : shortWeekday(date)),
+      dayLabel(date, isToday),
       h('span', { class: `dn-meal${entry ? ' serif' : ' none'}` }, entry ? entry.title : 'TBD'),
       line.text ? h('span', { class: `ev-detail${line.hint ? ' hint' : ''}` }, line.text) : null));
     })));

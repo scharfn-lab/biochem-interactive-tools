@@ -80,6 +80,19 @@ export function mondayOf(iso) {
   return addDays(iso, -((weekday(iso) + 6) % 7));
 }
 
+/**
+ * Seven dates in Monday → Sunday order, each the next time that weekday comes (today counts),
+ * so the columns always read Mon…Sun and never show a day that's past. On a Wednesday,
+ * Monday and Tuesday are next week's. `weeks` moves every date that many weeks later.
+ */
+export function upcomingWeek(today, weeks = 0) {
+  const monday = mondayOf(today);
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = addDays(monday, i);
+    return addDays(d < today ? addDays(d, 7) : d, weeks * 7);
+  });
+}
+
 // ── Chore recurrence ─────────────────────────────────────────────────────────
 // A chore's `recurrence` is one of:
 //   { "type": "daily" }

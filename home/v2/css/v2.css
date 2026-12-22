@@ -7,6 +7,7 @@
 body.v2 {
   --paper: #F2EEE6; --paper-2: #E8E2D5; --card: #FBF9F4; --ink: #111; --ink-2: #3B3934; --mute: #6B665C; --line: #D6CFC0;
   --ok: #00875A; --late: #B3261E;
+  --today: #B3202A; --today-text: #FFFFFF; /* today's day box/column: always this red, whatever the season */
   /* The shared screens (Food, Notes, Settings) read these names: keep them on paper too. */
   --bg: var(--paper); --bg-2: var(--paper-2); --surface: var(--card); --surface-2: #F6F2EA;
   --text: var(--ink); --text-muted: #57524A; --border: var(--line); --on-bg: var(--ink); --on-bg-muted: #57524A;
@@ -124,8 +125,8 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 /* dinners strip */
 .dn-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
 .dn-day { width: 100%; height: 118px; border: 0; border-radius: 16px; background: var(--card); padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 6px; font: inherit; color: var(--ink); }
-.dn-day.is-today { background: var(--accent); color: var(--accent-text); }
-.dn-day.is-past { opacity: .5; }
+.dn-day.is-today { background: var(--today); color: var(--today-text); }
+.dn-date { margin-left: 6px; font-weight: 600; letter-spacing: .04em; opacity: .75; }
 .dn-wd { font-size: 15px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .dn-meal { font-size: 28px; line-height: 1.02; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .dn-meal.none { font-size: 17px; font-weight: 600; color: var(--mute); font-style: italic; }
@@ -189,7 +190,8 @@ html:has(body.v2) { font-size: 20px; background: #F2EEE6; }
 .v2-legend i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
 .v2-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px; flex: 1; min-height: 0; }
 .v2-week .day { display: flex; flex-direction: column; min-height: 0; border-top: 3px solid var(--ink); padding-top: 12px; }
-.v2-week .day.is-today { border-top: 8px solid var(--accent); padding-top: 7px; }
+.v2-week .day.is-today { border-top: 8px solid var(--today); padding-top: 7px; }
+.v2-week .day.is-today .day-head b, .v2-week .day.is-today .day-head .serif { color: var(--today); }
 .day-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
 .day-head b { font-size: 21px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; display: block; }
 .day-head .serif { font-size: 46px; line-height: 1; }

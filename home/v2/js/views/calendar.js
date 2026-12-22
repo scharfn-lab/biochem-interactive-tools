@@ -3,7 +3,7 @@
 // the main dashboard's views, shown under this page's own switch (Month · Week · Agenda).
 
 import { h, segmented, fitList } from '../../../js/ui.js';
-import { todayISO, shortWeekday, addDays } from '../../../js/schema.js';
+import { todayISO, shortWeekday, upcomingWeek } from '../../../js/schema.js';
 import { timeLabel } from '../../../js/calendar.js';
 import { calendarMarkers } from '../../../js/countdowns.js';
 import * as weather from '../../../js/weather.js';
@@ -37,8 +37,9 @@ export function render(root, ctx) {
 
   const settings = store.settings();
   const today = todayISO();
-  const start = addDays(today, ui.offset * 7);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  // Always Monday → Sunday; each column is that weekday's next date (today counts), so on a
+  // Wednesday the Monday and Tuesday columns are next week's. ‹ › move a week at a time.
+  const days = upcomingWeek(today, ui.offset);
   const cal = store.doc('calendar');
   const events = [...(cal.events || []), ...calendarMarkers(store.items('countdowns'), days[0], days[6])];
   const lanes = laneList(settings);
@@ -70,7 +71,7 @@ export function render(root, ctx) {
     if (list.length) cleanups.push(fitList(ul, more, (n) => (n ? `+${n} more` : '')));
     return h('section', { class: `day${date === today ? ' is-today' : ''}`, 'aria-label': date },
       h('div', { class: 'day-head' },
-        h('div', {}, h('b', {}, date === today ? 'Today' : shortWeekday(date)), h('span', { class: 'serif' }, String(Number(date.slice(8))))),
+        h('div', {}, h('b', {}, date === today ? `${shortWeekday(date)} · Today` : shortWeekday(date)), h('span', { class: 'serif' }, String(Number(date.slice(8))))),
         wx ? h('div', { class: 'day-wx', 'aria-label': `${wx.label}, high ${w.high}, low ${w.low}` },
           h('span', { class: 'ic', 'aria-hidden': 'true' }, wx.emoji), h('b', {}, `${w.high}°`), h('span', {}, ` ${w.low}°`),
           w.rain >= 20 ? h('span', { class: 'pop' }, `${w.rain}%`) : null) : null),
